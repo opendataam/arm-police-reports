@@ -122,3 +122,42 @@ def test_keyword_fallback_is_marked():
     assert found and found[0][0] == "drug_other" and found[0][2] == "keyword"
     found, unknown = segment_types("բոլորովին անհայտ բանի")
     assert not found and unknown
+
+
+def test_rta_casualties_on_their_own_lines():
+    # t2025: the sentence about the casualties stands on a separate line after the number of accidents
+    assert obs("ՃՏՊ վիճակագրություն\nԱնցած 1 օրում գրանցվել է 17 ավտովթար․\n"
+               "19 մարդ ստացել է տարբեր աստիճանի մարմնական վնասվածքներ\n`") == {
+        "rta.accidents.count": 17, "rta.injured.count": 19}
+    assert obs("ՃՏՊ վիճակագրություն՝\nԱնցած մեկ օրում գրանցված 17 ավտովթարի հետևանքով․\n"
+               "1 քաղաքացի զոհվել է\n19-ը՝ ստացել տարբեր աստիճանի մարմնական վնասվածքներ") == {
+        "rta.accidents.count": 17, "rta.killed.count": 1, "rta.injured.count": 19}
+    assert obs("Անցած 1 օրում գրանցված 31 ավտովթարի հետևանքով\n"
+               "2 մարդ մահացել է, 41 մարդ ստացել է տարբեր աստիճանի մարմնական վնասվածքներ") == {
+        "rta.accidents.count": 31, "rta.killed.count": 2, "rta.injured.count": 41}
+    # the number of killed is in the first sentence, the injured follow
+    assert obs("Անցած 3 օրում գրանցվել է 42 ավտովթար, 3 մարդ մահացել է\n"
+               "65-ը ստացել է տարբեր աստիճանի մարմնական վնասվածքներ") == {
+        "rta.accidents.count": 42, "rta.killed.count": 3, "rta.injured.count": 65}
+    ex = extract("Անցած 1 օրում գրանցվել է 17 ավտովթար․\n19 մարդ ստացել է տարբեր աստիճանի մարմնական վնասվածքներ")
+    assert [(s.section, s.n_numbers, s.n_parsed) for s in ex.sentences] == [("rta", 2, 1), ("rta", 1, 1)]
+    assert ex.days_stated == 1
+
+
+def test_rta_casualties_only_right_after_the_accidents():
+    # a sentence with a number and "received" elsewhere in the text is not a casualty figure
+    text = ("Անցած 1 օրում գրանցվել է 17 ավտովթար։ Հայտնաբերվել է 2 հետախուզվող։ "
+            "3 մարդ ստացել է տարբեր աստիճանի մարմնական վնասվածքներ։")
+    assert obs(text) == {"rta.accidents.count": 17, "persons.wanted_found.count": 2}
+    assert obs("Քննության ընթացքում 3 մարդ ստացել է ծանուցում։") == {}
+
+
+def test_rta_injured_after_a_pause_mark_or_a_dash():
+    assert obs("Անցած 1 օրվա ընթացքում հանրապետությունում արձանագրվել է ճանապարհատրանսպորտային 9 պատահար. "
+               "15 մարդ՝ ստացել տարբեր աստիճանի մարմնական վնասվածքներ։") == {
+        "rta.accidents.count": 9, "rta.injured.count": 15}
+    assert obs("Անցած 1 օրում գրանցվել է 23 ավտովթար․ 29 մարդ` ստացել տարբեր աստիճանի մարմնական վնասվածքներ") == {
+        "rta.accidents.count": 23, "rta.injured.count": 29}
+    assert obs("Անցած 1 օրվա ընթացքում հանրապետությունում արձանագրվել է ճանապարհատրանսպորտային 13 պատահար. "
+               "1 մարդ զոհվել է, 13–ը՝ ստացել տարբեր աստիճանի մարմնական վնասվածքներ։") == {
+        "rta.accidents.count": 13, "rta.killed.count": 1, "rta.injured.count": 13}

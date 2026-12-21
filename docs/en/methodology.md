@@ -64,7 +64,8 @@ injured ("in the past N days, M accidents were registered; K persons died, L wer
 3. **Sentences and sections.** The text is split into sentences (at `։`/`:` and line breaks, not inside numbers) and
    each sentence gets a section: `crime`, `crime_prev` (crimes committed earlier), `persons`, `rta`, `weapons_detail`
    (lists of surrendered weapons, not used), `notice` (presumption of innocence) or `narrative`. Bullet lines take
-   the section of the header above them.
+   the section of the header above them; a line with the persons killed or injured that directly follows the road
+   traffic sentence belongs to `rta`.
 4. **Masking.** Dates of the period and ages ("16 տարին չլրացած", "under 16") are removed before numbers are read.
 5. **Numbers.** In a crime sentence, in this order: totals (`… N դեպք, որից M-ը՝ նախկինում կատարված`); pairs
    "registered N, solved M"; number-first bullet lines; then every remaining number with the phrase before it (back

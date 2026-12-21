@@ -8,6 +8,7 @@ Python 3.10+։
 
 ```bash
 make install        # ստեղծում է .venv (uv-ով, եթե առկա է) և տեղադրում փաթեթը dev կախվածություններով
+make install EXTRAS=dev,notebook   # նաև JupyterLab, pandas, matplotlib (`make lab`-ը դա անում է առաջին գործարկման ժամանակ)
 make help           # բոլոր թիրախները
 ```
 
@@ -33,8 +34,8 @@ old.police.am-ը. առանց դրա կարդացվում են երկուսն է�
 բազան սկզբնական էջերից (մոտ 20 վայրկյան) `data/police_reports.building.duckdb` ֆայլում և բազան փոխարինում է միայն
 հաջող ավարտից հետո։
 
-CLI հրամաններ (`python -m police_reports <հրաման>`). `catalog`, `fetch`, `build`, `docs`, `all`, `pack`, `release`,
-`download`։
+CLI հրամաններ (`python -m police_reports <հրաման>`). `catalog`, `fetch`, `build`, `docs`, `notebooks`, `all`, `pack`,
+`release`, `download`։
 
 ## Դուրսբերման բարելավում
 
@@ -68,6 +69,17 @@ make lint     # ruff
 `make docs`-ը վերստեղծում է `docs/data_dictionary.md`-ը (բազայի մեկնաբանություններից) և `docs/<lang>/indicators.md`,
 `docs/<lang>/coverage.md` ֆայլերը։ Աղյուսակների և սյունակների մեկնաբանությունները խմբագրվում են `sql/schema.sql`,
 `sql/views.sql`, `sql/qc.sql` ֆայլերում, տեսակների և ցուցանիշների անվանումները՝ `reference.py`-ում։
+
+`make notebooks`-ը վերստեղծում է [օրինակներով տետրերը](../../notebooks/README.md)՝ `notebooks/<lang>/*.ipynb` և
+`notebooks/README.md`, `src/police_reports/notebooks/` պանակից (մեկ մոդուլ յուրաքանչյուր տետրի համար. բջիջների տեքստը
+երեք լեզվով, կոդը՝ ընդհանուր բոլորի համար) և կատարում դրանք `data/police_reports.duckdb` բազայի վրա, ուստի git-ում
+պահվող ֆայլերը պարունակում են աղյուսակներն ու գծապատկերները։ Դա տևում է մոտ կես րոպե. կատարեք `make build`-ից հետո։
+
+`make lab`-ը բացում է տետրերը JupyterLab-ում՝ ինտերակտիվ աշխատանքի համար. `make lab NB=notebooks/hy/02_crime.ipynb`-ը
+բացում է մեկ տետր, `LAB_FLAGS=--no-browser`-ը JupyterLab-ին փոխանցում է պարամետրեր։ JupyterLab-ը ձեր գործարկածը
+պահում է `.ipynb` ֆայլերում. `make notebooks`-ը դրանք վերադարձնում է ստեղծված վիճակին, ուստի մշտական փոփոխությունները
+կատարվում են սկզբնական մոդուլներում։ Տետրերի թեստերը ստուգում են, որ ֆայլերը համապատասխանում են իրենց աղբյուրին, և,
+եթե բազան ու Jupyter-ը տեղադրված են, կատարում են անգլերեն տետրերը։
 
 ## Տվյալների թողարկումներ
 

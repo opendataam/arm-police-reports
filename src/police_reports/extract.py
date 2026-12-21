@@ -115,7 +115,11 @@ RE_SURRENDER2 = re.compile(rf"{NUM}\s*-?\s*[ըն]?\s*{APOS}?\s*(?:հետախու
 # road traffic accidents
 RE_RTA_ACC = re.compile(rf"(?:ճանապարհատրանսպորտային|ճանապարհա-տրանսպորտային)\s*{NUM}\s*պատահար|{NUM}\s*(?:ավտովթար|ճանապարհատրանսպորտային\s+պատահար|ՃՏՊ)")
 RE_RTA_KILLED = re.compile(rf"{NUM}\s*(?:մարդ|անձ|քաղաքացի)?\s*(?:զոհվել|մահացել)")
-RE_RTA_INJURED = re.compile(rf"{NUM}\s*-?\s*[ըն]?\s*{APOS}?\s*(?:մարդ|անձ|քաղաքացի)?\s*(?:էլ\s+)?(?:ստացել|վիրավորվել)")
+# "22 մարդ ստացել է", "13-ը՝ ստացել", "13–ը՝ ստացել", "15 մարդ՝ ստացել", "3-ն էլ վիրավորվել"
+RE_RTA_INJURED = re.compile(
+    rf"{NUM}\s*[-–—]?\s*[ըն]?\s*{APOS}?\s*(?:մարդ|անձ|քաղաքացի)?\s*{APOS}?\s*(?:էլ\s+)?(?:ստացել|վիրավորվել)"
+)
+RTA_ITEMS = ((RE_RTA_ACC, "accidents"), (RE_RTA_KILLED, "killed"), (RE_RTA_INJURED, "injured"))
 
 # clutter removed from phrases before dictionary matching
 CLUTTER = [
@@ -388,12 +392,24 @@ def _persons(ctx: _Ctx, s: str) -> None:
     ctx.sentence.n_parsed += len(hits)
 
 
-def _rta(ctx: _Ctx, s: str) -> None:
-    for rx, item in ((RE_RTA_ACC, "accidents"), (RE_RTA_KILLED, "killed"), (RE_RTA_INJURED, "injured")):
+def _rta(ctx: _Ctx, s: str, found: set[str], casualties_only: bool = False) -> None:
+    """Road traffic figures of one sentence. ``found`` collects the items of the current block
+    (the sentence with the accidents and the lines that continue it); a continuation line adds
+    only the casualties the block does not have yet."""
+    for rx, item in RTA_ITEMS:
+        if casualties_only and (item == "accidents" or item in found):
+            continue
         m = rx.search(s)
         if m:
             ctx.add("rta", None, item, "count", m.group(1) or m.group(2))
             ctx.sentence.n_parsed += 1
+            found.add(item)
+
+
+def _continues_rta(s: str) -> bool:
+    """A line right after the road traffic sentence that gives its casualties:
+    "19 մարդ ստացել է տարբեր աստիճանի մարմնական վնասվածքներ", "1 քաղաքացի զոհվել է"."""
+    return bool(RE_RTA_KILLED.search(s) or RE_RTA_INJURED.search(s))
 
 
 def detect_template(text: str) -> str:
@@ -408,11 +424,18 @@ def extract(text: str) -> Extraction:
     ex = Extraction()
     ex.template = detect_template(text)
     carry = None  # section of the previous statistical header (for t2025 bullet lines)
+    rta_found: set[str] | None = None  # road traffic items of the block that is open, None outside it
     for sno, s in enumerate(split_sentences(text), 1):
         s = RE_BULLET_NO_APOS.sub(r"\1՝ ", s)  # "1-ական դեպք խարդախության" -> "1-ական դեպք՝ խարդախության"
         section = classify(s)
         if section in ("narrative", "crime") and RE_NUMFIRST.match(re.sub(r"^[^\d]{0,4}", "", s)) and carry:
             section = carry
+        # t2025 puts the casualties on their own lines after the number of accidents
+        continuation = section == "narrative" and rta_found is not None and _continues_rta(s)
+        if continuation:
+            section = "rta"
+        elif section != "rta":
+            rta_found = None
         sent = Sentence(sno, section, s, n_numbers=len(RE_NUM.findall(s)) if section not in ("notice", "narrative") else 0)
         ex.sentences.append(sent)
         ctx = _Ctx(ex, sno, section)
@@ -423,7 +446,9 @@ def extract(text: str) -> Extraction:
             _persons(ctx, s)
             carry = None
         elif section == "rta":
-            _rta(ctx, s)
+            if rta_found is None:
+                rta_found = set()
+            _rta(ctx, s, rta_found, casualties_only=continuation)
             d = parse_days(s)
             if d:
                 ex.days_stated = d

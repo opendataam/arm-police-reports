@@ -31,6 +31,10 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("docs", help="regenerate docs/data_dictionary.md and docs/<lang>/{indicators,coverage}.md")
 
+    n = sub.add_parser("notebooks", help="regenerate notebooks/<lang>/*.ipynb and run them (needs the database)")
+    n.add_argument("--no-execute", action="store_true", help="write the notebooks without running them (no outputs)")
+    n.add_argument("--lang", action="append", help="en, hy, ru (default: all)")
+
     a = sub.add_parser("all", help="catalog + fetch + build + docs")
     a.add_argument("--max-pages", type=int)
 
@@ -88,6 +92,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import docs
 
         docs.write_all()
+    if args.cmd == "notebooks":
+        from . import notebooks
+
+        notebooks.write_all(run=not args.no_execute, langs=tuple(args.lang) if args.lang else notebooks.LANGS)
     if args.cmd in ("pack", "release", "download"):
         from . import release
 

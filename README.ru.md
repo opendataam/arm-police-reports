@@ -28,6 +28,7 @@ make install            # виртуальное окружение и паке�
 make download           # последняя опубликованная база, если есть релиз данных
 # или собрать всё с сайта-источника:
 make all INSECURE=1     # catalog, fetch, build, docs (INSECURE: сертификат old.police.am просрочен)
+make lab                # тетрадки с примерами в JupyterLab (при первом запуске ставит Jupyter в .venv)
 ```
 
 ```sql
@@ -54,6 +55,19 @@ FROM v_crime_series_monthly WHERE series_code = 'theft' AND measure = 'solved' O
 
 Все таблицы и столбцы: [словарь данных](docs/data_dictionary.md) (на английском, генерируется из комментариев в базе).
 
+## Тетрадки с примерами
+
+Тетрадки Jupyter с примерами запросов, таблиц и графиков на русском, английском и армянском. Они хранятся вместе с
+результатами, поэтому их можно читать прямо на GitHub; `make lab` открывает их в JupyterLab для интерактивной работы
+([список тетрадок](notebooks/README.md)).
+
+| | Русский | English | Հայերեն |
+|---|---|---|---|
+| База: таблицы, представления, показатели, ряды, экспорт | [01_quickstart](notebooks/ru/01_quickstart.ipynb) | [01_quickstart](notebooks/en/01_quickstart.ipynb) | [01_quickstart](notebooks/hy/01_quickstart.ipynb) |
+| Виды и группы преступлений, длинные ряды, формулировки, меры | [02_crime](notebooks/ru/02_crime.ipynb) | [02_crime](notebooks/en/02_crime.ipynb) | [02_crime](notebooks/hy/02_crime.ipynb) |
+| ДТП и пострадавшие, сезонность, разыскиваемые и пропавшие без вести | [03_road_traffic](notebooks/ru/03_road_traffic.ipynb) | [03_road_traffic](notebooks/en/03_road_traffic.ipynb) | [03_road_traffic](notebooks/hy/03_road_traffic.ipynb) |
+| Тексты на трёх языках, поиск, охват календаря, проверки качества | [04_texts_quality](notebooks/ru/04_texts_quality.ipynb) | [04_texts_quality](notebooks/en/04_texts_quality.ipynb) | [04_texts_quality](notebooks/hy/04_texts_quality.ipynb) |
+
 ## Структура репозитория
 
 ```
@@ -67,10 +81,12 @@ src/police_reports/   пакет Python
   build.py              база DuckDB
   docs.py               генерируемая документация
   release.py            релизы данных на GitHub (pack, publish, download)
+  notebooks/            ячейки тетрадок с примерами (текст на en / hy / ru, общий код)
 sql/                  schema.sql (таблицы и комментарии), views.sql, qc.sql (проверки качества)
 data/catalog/         список сводок и журнал загрузки (в git)
 data/raw/, data/*.duckdb  исходные страницы и база (не в git; публикуются как файлы релиза)
 docs/                 документация на en / hy / ru
+notebooks/            тетрадки с примерами на en / hy / ru (генерируются, хранятся с результатами)
 tests/                тесты (pytest)
 ```
 

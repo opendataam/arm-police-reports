@@ -8,6 +8,7 @@ Python 3.10+.
 
 ```bash
 make install        # создаёт .venv (через uv, если есть) и ставит пакет с dev-зависимостями
+make install EXTRAS=dev,notebook   # ещё и JupyterLab, pandas, matplotlib (`make lab` делает это при первом запуске)
 make help           # все цели
 ```
 
@@ -32,8 +33,8 @@ make all INSECURE=1      # полный обход всех страниц сп�
 исходных страниц (около 20 секунд) в `data/police_reports.building.duckdb` и заменяет базу только после успешного
 завершения.
 
-Команды CLI (`python -m police_reports <команда>`): `catalog`, `fetch`, `build`, `docs`, `all`, `pack`, `release`,
-`download`.
+Команды CLI (`python -m police_reports <команда>`): `catalog`, `fetch`, `build`, `docs`, `notebooks`, `all`, `pack`,
+`release`, `download`.
 
 ## Улучшение извлечения
 
@@ -67,6 +68,17 @@ make lint     # ruff
 `make docs` пересоздаёт `docs/data_dictionary.md` (из комментариев в базе) и `docs/<lang>/indicators.md`,
 `docs/<lang>/coverage.md`. Комментарии к таблицам и столбцам правятся в `sql/schema.sql`, `sql/views.sql`,
 `sql/qc.sql`; названия видов и показателей — в `reference.py`.
+
+`make notebooks` пересоздаёт [тетрадки с примерами](../../notebooks/README.md) `notebooks/<lang>/*.ipynb` и
+`notebooks/README.md` из `src/police_reports/notebooks/` (по модулю на тетрадку: текст ячеек на трёх языках, код общий
+для всех) и выполняет их на `data/police_reports.duckdb`, поэтому файлы в git содержат таблицы и графики. Это занимает
+около полминуты; запускайте после `make build`.
+
+`make lab` открывает тетрадки в JupyterLab для интерактивной работы: `make lab NB=notebooks/ru/02_crime.ipynb`
+открывает одну тетрадку, `LAB_FLAGS=--no-browser` передаёт параметры JupyterLab. JupyterLab сохраняет то, что вы
+запускаете, в файлы `.ipynb`; `make notebooks` возвращает их в сгенерированное состояние, поэтому постоянные правки
+вносятся в исходные модули. Тесты тетрадок проверяют, что файлы соответствуют исходникам, и — если установлены база и
+Jupyter — выполняют английские тетрадки.
 
 ## Релизы данных
 

@@ -8,6 +8,7 @@ Python 3.10+.
 
 ```bash
 make install        # creates .venv (with uv if available) and installs the package with dev extras
+make install EXTRAS=dev,notebook   # also JupyterLab, pandas and matplotlib (`make lab` does this on first use)
 make help           # all targets
 ```
 
@@ -32,8 +33,8 @@ Only missing pages are downloaded; `fetch --force` downloads everything again. `
 from the raw pages (about 20 seconds) into `data/police_reports.building.duckdb` and replaces the database only when
 it has finished.
 
-Commands of the CLI (`python -m police_reports <command>`): `catalog`, `fetch`, `build`, `docs`, `all`, `pack`,
-`release`, `download`.
+Commands of the CLI (`python -m police_reports <command>`): `catalog`, `fetch`, `build`, `docs`, `notebooks`, `all`,
+`pack`, `release`, `download`.
 
 ## Improving the extraction
 
@@ -66,6 +67,17 @@ resolve.
 `make docs` regenerates `docs/data_dictionary.md` (from the comments in the database) and `docs/<lang>/indicators.md`,
 `docs/<lang>/coverage.md`. Comments of tables and columns are edited in `sql/schema.sql`, `sql/views.sql`,
 `sql/qc.sql`; names of types and indicators in `reference.py`.
+
+`make notebooks` regenerates the [example notebooks](../../notebooks/README.md) `notebooks/<lang>/*.ipynb` and
+`notebooks/README.md` from `src/police_reports/notebooks/` (one module per notebook: the text of the cells in three
+languages, the code shared by all of them) and runs them against `data/police_reports.duckdb`, so the files in git
+carry their tables and charts. It takes about half a minute; run it after `make build`.
+
+`make lab` opens the notebooks in JupyterLab for interactive work: `make lab NB=notebooks/ru/02_crime.ipynb` opens
+one notebook, `LAB_FLAGS=--no-browser` passes options to JupyterLab. JupyterLab saves what you run into the `.ipynb`
+files; `make notebooks` brings them back to the generated state, so lasting changes belong in the source modules.
+The notebook tests check that the files match their source and, when the database and Jupyter are installed, run
+the English notebooks.
 
 ## Data releases
 

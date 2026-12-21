@@ -23,8 +23,8 @@ Every crime type found in the reports, grouped, with the period in which it occu
 | `persons.wanted_surrendered.count` | Wanted persons who surrendered voluntarily | persons | 2018-08-07 | 2026-07-20 | 1218 |
 | `persons.missing_found.count` | Missing persons found | persons | 2018-08-10 | 2026-07-20 | 1057 |
 | `rta.accidents.count` | Road traffic accidents | accidents | 2013-06-04 | 2026-07-20 | 3146 |
-| `rta.killed.count` | Persons killed in road traffic accidents | persons | 2013-06-05 | 2026-07-20 | 1646 |
-| `rta.injured.count` | Persons injured in road traffic accidents | persons | 2013-06-04 | 2026-07-20 | 3096 |
+| `rta.killed.count` | Persons killed in road traffic accidents | persons | 2013-06-05 | 2026-07-20 | 1654 |
+| `rta.injured.count` | Persons injured in road traffic accidents | persons | 2013-06-04 | 2026-07-20 | 3143 |
 
 ## Crimes against life and health
 

@@ -8,17 +8,24 @@ UV := $(shell command -v uv 2>/dev/null)
 # frozen), police.mia.gov.am (February 2026 -) or both (default)
 FLAGS := $(if $(INSECURE),--insecure,) $(if $(SOURCE),--source $(SOURCE),)
 RUN = PYTHONPATH=src $(PY) -m police_reports $(FLAGS)
+# Extras installed by `make install`; `make lab` adds the notebook extra (JupyterLab, pandas, matplotlib)
+EXTRAS ?= dev
+# What `make lab` opens (a folder or a notebook) and extra JupyterLab options, e.g. LAB_FLAGS=--no-browser
+NB ?= notebooks
+LAB_FLAGS ?=
 
-.PHONY: help install all catalog update fetch build docs test lint clean pack release download download-raw
+.PHONY: help install all catalog update fetch build docs notebooks lab jupyter-ready test lint clean pack release download download-raw
 
 help:
-	@echo "make install   create $(VENV) and install the package with dev extras (editable)"
+	@echo "make install   create $(VENV) and install the package with dev extras (editable); EXTRAS=dev,notebook adds Jupyter"
 	@echo "make all       full pipeline: catalog, fetch, build, docs"
 	@echo "make catalog   find the reports in hy/ru/en on both sites -> data/catalog/{reports,mia_reports}.json"
 	@echo "make update    read only the first 3 list pages (new reports), then fetch, build, docs"
 	@echo "make fetch     download the reports -> data/raw/reports (old site), data/raw/mia (new site)"
 	@echo "make build     (re)build data/police_reports.duckdb from the raw pages"
 	@echo "make docs      regenerate docs/data_dictionary.md and docs/*/{indicators,coverage}.md"
+	@echo "make lab       open the example notebooks (notebooks/en, hy, ru) in JupyterLab; NB=notebooks/ru/02_crime.ipynb opens one"
+	@echo "make notebooks regenerate the notebooks from src/police_reports/notebooks and run them"
 	@echo "make test      run tests"
 	@echo "make lint      run ruff"
 	@echo "make pack      pack release assets into data/release/ (no upload)"
@@ -31,10 +38,10 @@ help:
 install:
 ifdef UV
 	$(UV) venv --allow-existing $(VENV)
-	$(UV) pip install --python $(VENV)/bin/python -e '.[dev]'
+	$(UV) pip install --python $(VENV)/bin/python -e '.[$(EXTRAS)]'
 else
 	python3 -m venv $(VENV)
-	$(VENV)/bin/python -m pip install -e '.[dev]'
+	$(VENV)/bin/python -m pip install -e '.[$(EXTRAS)]'
 endif
 
 all: catalog fetch build docs
@@ -56,6 +63,17 @@ build:
 
 docs:
 	$(RUN) docs
+
+# Jupyter is installed into $(VENV) on first use; the notebooks read data/police_reports.duckdb
+jupyter-ready:
+	@$(PY) -c "import jupyterlab, nbclient, matplotlib, pandas" 2>/dev/null || $(MAKE) install EXTRAS=dev,notebook
+	@test -f data/police_reports.duckdb || echo "data/police_reports.duckdb is missing: run 'make download' or 'make all INSECURE=1' before running the notebooks"
+
+notebooks: jupyter-ready
+	$(RUN) notebooks
+
+lab: jupyter-ready
+	$(PY) -m jupyterlab --LabApp.default_url=/lab/tree/$(NB) $(LAB_FLAGS)
 
 test:
 	PYTHONPATH=src $(PY) -m pytest -q

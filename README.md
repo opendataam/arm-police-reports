@@ -28,6 +28,7 @@ make install            # virtualenv + package (uv if available)
 make download           # the latest published database, if a data release exists
 # or build everything from the source site:
 make all INSECURE=1     # catalog, fetch, build, docs (INSECURE: the certificate of old.police.am has expired)
+make lab                # example notebooks in JupyterLab (installs Jupyter into .venv on first use)
 ```
 
 ```sql
@@ -54,6 +55,19 @@ FROM v_crime_series_monthly WHERE series_code = 'theft' AND measure = 'solved' O
 
 Every table and column: [data dictionary](docs/data_dictionary.md) (generated from the comments stored in the database).
 
+## Example notebooks
+
+Jupyter notebooks with example queries, tables and charts, in English, Armenian and Russian. They are stored with
+their results, so they can be read on GitHub as they are; `make lab` opens them in JupyterLab for interactive work
+([list of notebooks](notebooks/README.md)).
+
+| | English | Հայերեն | Русский |
+|---|---|---|---|
+| The database: tables, views, indicators, series, export | [01_quickstart](notebooks/en/01_quickstart.ipynb) | [01_quickstart](notebooks/hy/01_quickstart.ipynb) | [01_quickstart](notebooks/ru/01_quickstart.ipynb) |
+| Crime types and groups, long series, wordings, measures | [02_crime](notebooks/en/02_crime.ipynb) | [02_crime](notebooks/hy/02_crime.ipynb) | [02_crime](notebooks/ru/02_crime.ipynb) |
+| Road traffic accidents and casualties, seasons, wanted and missing persons | [03_road_traffic](notebooks/en/03_road_traffic.ipynb) | [03_road_traffic](notebooks/hy/03_road_traffic.ipynb) | [03_road_traffic](notebooks/ru/03_road_traffic.ipynb) |
+| Texts in three languages, search, coverage of the calendar, quality checks | [04_texts_quality](notebooks/en/04_texts_quality.ipynb) | [04_texts_quality](notebooks/hy/04_texts_quality.ipynb) | [04_texts_quality](notebooks/ru/04_texts_quality.ipynb) |
+
 ## Repository layout
 
 ```
@@ -67,10 +81,12 @@ src/police_reports/   Python package
   build.py              DuckDB database
   docs.py               generated documentation
   release.py            data releases on GitHub (pack, publish, download)
+  notebooks/            cells of the example notebooks (text in en / hy / ru, shared code)
 sql/                  schema.sql (tables + comments), views.sql, qc.sql (quality checks)
 data/catalog/         list of reports and download log (in git)
 data/raw/, data/*.duckdb  raw pages and database (not in git; published as release assets)
 docs/                 documentation in en / hy / ru
+notebooks/            example notebooks in en / hy / ru (generated, stored with their results)
 tests/                tests (pytest)
 ```
 
