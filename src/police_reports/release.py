@@ -166,6 +166,25 @@ Details: [data_quality.md]({url}/blob/{commit}/docs/en/data_quality.md).
     return path
 
 
+def _portable(info: tarfile.TarInfo) -> tarfile.TarInfo:
+    """Archive member without the owner of the file on the machine that packed it."""
+    info.uid = info.gid = 0
+    info.uname = info.gname = ""
+    return info
+
+
+def pack_raw(dst: Path) -> None:
+    """``raw/`` and ``catalog/`` as one tar.xz.
+
+    Symbolic links are followed, so a data directory that is a link (to another
+    checkout, to another disk) is packed with its files; ``download`` accepts
+    only files and directories.
+    """
+    with tarfile.open(dst, "w:xz", preset=6, dereference=True) as t:
+        t.add(config.RAW_DIR, arcname="raw", filter=_portable)
+        t.add(config.CATALOG_DIR, arcname="catalog", filter=_portable)
+
+
 def pack(tag: str | None = None) -> Path:
     """Pack the database, Parquet export and raw data into data/release/<tag>/."""
     if not config.DUCKDB_PATH.exists():
@@ -186,9 +205,7 @@ def pack(tag: str | None = None) -> Path:
     _export_parquet(con, out)
 
     raw_xz = out / ASSETS["raw"]
-    with tarfile.open(raw_xz, "w:xz", preset=6) as t:
-        t.add(config.RAW_DIR, arcname="raw")
-        t.add(config.CATALOG_DIR, arcname="catalog")
+    pack_raw(raw_xz)
     log.info("raw data -> %s", raw_xz)
 
     (out / SUMS).write_text("".join(f"{sha256(out / n)}  {n}\n" for n in ASSETS.values()), encoding="utf-8")
