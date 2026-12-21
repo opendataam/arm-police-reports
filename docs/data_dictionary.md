@@ -4,9 +4,9 @@ Generated automatically from the DuckDB catalog by `python -m police_reports doc
 
 ## Metadata / provenance
 
-### `meta_build` (table, 9 rows)
+### `meta_build` (table, 12 rows)
 
-Build information: source URL, build time, package version, counts.
+Build information: source URLs of both sites, build time, package version, counts.
 
 | column | type | description |
 |---|---|---|
@@ -15,7 +15,7 @@ Build information: source URL, build time, package version, counts.
 
 ### `meta_language` (table, 3 rows)
 
-Languages of the source site and of the reference tables. lang is ISO 639-1; site_code is the URL segment used by old.police.am (Armenian = am).
+Languages of the source sites and of the reference tables. lang is ISO 639-1; site_code is the URL segment used by old.police.am (Armenian = am).
 
 | column | type | description |
 |---|---|---|
@@ -26,15 +26,16 @@ Languages of the source site and of the reference tables. lang is ISO 639-1; sit
 
 ## Reports
 
-### `report` (table, 3,111 rows)
+### `report` (table, 3,175 rows)
 
-One row per report of the section (the Armenian list is the master list). Daily summaries ("Operational situation in the republic") cover the period from period_start to period_end (a working day: 1 day; a Monday report: Friday to Monday, 3 days).
+One row per report (the Armenian text is the master text): every item of the section "Statistical data" of the old site and every daily summary of the news section of the new site. A summary published on both sites, or twice on the new one, is one row; its other publications are in report_copy. Daily summaries ("Operational situation in the republic") cover the period from period_start to period_end (a working day: 1 day; a Monday report: Friday to Monday, 3 days).
 
 | column | type | description |
 |---|---|---|
-| `report_id` | INTEGER | Sequential id in the order of publication (1 = oldest) |
-| `slug` | VARCHAR | File name of the report page https://old.police.am/news/view/<slug>.html (the same in every language) |
-| `published_at` | TIMESTAMP | Publication time on the site, local time of Yerevan (UTC+4) |
+| `report_id` | INTEGER | Sequential id in the order of publication (1 = oldest); assigned anew by every build |
+| `source` | VARCHAR | Site the report was taken from: old.police.am (June 2013 - April 2026) \| police.mia.gov.am (the new site, February 2026 -; only the summaries that the old site does not have) |
+| `slug` | VARCHAR | Identifier of the report in the address of its Armenian page: old.police.am/news/view/<slug>.html (the same in every language) or police.mia.gov.am/articles/<type>/<slug> (translations have their own slugs, see report_page.url). Unique within a source |
+| `published_at` | TIMESTAMP | Publication time on the site, local time of Yerevan (UTC+4); the new site gives UTC, converted here |
 | `report_type` | VARCHAR | daily_summary (operational situation in the republic, statistical) \| other (incident descriptions, videos) |
 | `template` | VARCHAR | Text template of the daily summary, see docs/en/methodology.md: t2013 (2013-2018: registered and solved by crime type), t2018 (2018-2025: total solved, of which committed earlier, + breakdown "in particular"), t2025 (2025-: bullet lists "N cases: X, Y"; unnumbered lists), NULL for other items |
 | `period_start` | DATE | First day of the reporting period (the period runs from the morning of period_start to the morning of period_end) |
@@ -48,25 +49,46 @@ One row per report of the section (the Armenian list is the master list). Daily 
 | `n_observations` | INTEGER | Rows of fact_observation extracted from the report |
 | `n_unparsed` | INTEGER | Numbers of the statistical sentences that were not turned into observations (rows of stg_unparsed) |
 
-### `report_page` (table, 6,657 rows)
+### `report_copy` (table, 25 rows)
 
-Report pages in every language in which they are published (Armenian always; Russian and English translations exist for about 1,770 reports of 2013-2021 and of June-November 2025), with the full plain text.
+Second publications of a report, which are not loaded as reports (their values would be counted twice): the summaries of February-April 2026 that the new site repeats after the old one, and summaries published twice on the new site (the item of the news section, and of two such items the later one, is the report). A copy is matched to its report by the reporting period.
+
+| column | type | description |
+|---|---|---|
+| `report_id` | INTEGER | Report with the same reporting period (report) |
+| `source` | VARCHAR | Site of the copy: police.mia.gov.am |
+| `slug` | VARCHAR | Slug of the Armenian article of the copy |
+| `content_type` | VARCHAR | Content type of the article on the new site: news; a few summaries are misfiled by the editors (heroes) and are found only by the site search |
+| `url` | VARCHAR | Address of the copy |
+| `title` | VARCHAR | Title of the copy |
+| `published_at` | TIMESTAMP | Publication time of the copy, local time of Yerevan |
+| `same_values` | BOOLEAN | TRUE if the text of the copy gives exactly the same indicator values as the report; FALSE: the texts differ (a correction or a typo in one of them), compare text with report_page.text |
+| `n_observations` | INTEGER | Values that would be extracted from the copy |
+| `text` | VARCHAR | Plain text of the copy, one paragraph per line |
+| `n_chars` | INTEGER | Length of the text, characters |
+| `bytes` | INTEGER | Size of the downloaded JSON of the article |
+| `sha256` | VARCHAR | Hash of the downloaded JSON |
+| `fetched_at` | TIMESTAMP | When the copy was downloaded (UTC) |
+
+### `report_page` (table, 6,743 rows)
+
+Report pages in every language in which they are published (Armenian always; Russian and English translations exist for about 1,770 reports of 2013-2021 and of June-November 2025 on the old site and for the summaries of 6-20 July 2026 on the new site), with the full plain text.
 
 | column | type | description |
 |---|---|---|
 | `report_id` | INTEGER | Report (report) |
 | `lang` | VARCHAR | Language of the page: hy, ru, en |
-| `url` | VARCHAR | Address of the page on old.police.am |
+| `url` | VARCHAR | Address of the page on old.police.am or police.mia.gov.am |
 | `title` | VARCHAR | Title of the page |
-| `published_at` | TIMESTAMP | Publication time shown in the list of the section (local time) |
-| `list_page` | INTEGER | Page of the report list (100 reports per page, newest first) where the report was found |
+| `published_at` | TIMESTAMP | Publication time shown in the list of the section or of the news (local time of Yerevan) |
+| `list_page` | INTEGER | Page of the report list of the old site (100 reports per page, newest first) where the report was found; NULL for the new site |
 | `text` | VARCHAR | Plain text of the report body, one paragraph per line |
 | `n_chars` | INTEGER | Length of the text, characters |
-| `bytes` | INTEGER | Size of the downloaded HTML page |
-| `sha256` | VARCHAR | Hash of the downloaded HTML page |
+| `bytes` | INTEGER | Size of the downloaded HTML page (old site) or JSON of the article (new site) |
+| `sha256` | VARCHAR | Hash of the downloaded HTML page or JSON |
 | `fetched_at` | TIMESTAMP | When the page was downloaded (UTC) |
 
-### `report_sentence` (table, 26,137 rows)
+### `report_sentence` (table, 27,388 rows)
 
 Sentences of the Armenian text of every report, with the section they were assigned to; every observation refers to its sentence.
 
@@ -81,7 +103,7 @@ Sentences of the Armenian text of every report, with the section they were assig
 
 ## Dimensions
 
-### `dim_crime_alias` (table, 1,981 rows)
+### `dim_crime_alias` (table, 2,028 rows)
 
 Every distinct wording of a crime type found in the reports (normalised Armenian phrase, genitive case as in the text) and the type it was mapped to.
 
@@ -162,7 +184,7 @@ What a number counts: registered crimes, solved (detected) crimes of the period,
 
 ## Facts
 
-### `fact_observation` (table, 73,485 rows)
+### `fact_observation` (table, 75,793 rows)
 
 Indicator values extracted from the Armenian report texts: one row per number of a statistical sentence (a number shared by several crime types, "1 case each", gives one row per type). The period columns are copied from report for convenience. Sum value by (report_id, indicator_code) for the report value (v_report_indicator).
 
@@ -186,7 +208,7 @@ Indicator values extracted from the Armenian report texts: one row per number of
 
 ## Staging
 
-### `stg_unparsed` (table, 815 rows)
+### `stg_unparsed` (table, 858 rows)
 
 Numbers in statistical sentences that were not turned into observations (unknown wording, ambiguous construction), for review and for extending the dictionary in src/police_reports/reference.py.
 
@@ -264,7 +286,7 @@ Daily summaries whose period (from the title or the text) differs from the numbe
 | `period_source` | VARCHAR |  |
 | `days_stated` | INTEGER |  |
 
-### `qc_summary` (table, 12 rows)
+### `qc_summary` (table, 13 rows)
 
 Result of all data quality checks (OK / WARN / INFO).
 
@@ -289,7 +311,7 @@ Daily summaries from which no value was extracted (video-only summaries of 2017-
 | `n_unparsed` | INTEGER |  |
 | `title` | VARCHAR |  |
 
-### `qc_total_vs_breakdown` (table, 1,947 rows)
+### `qc_total_vs_breakdown` (table, 2,011 rows)
 
 Reports with a stated total of solved crimes (2018-) and the sum of the numbered breakdown by type. The breakdown is expected to equal the total minus earlier-committed crimes, or the total itself, depending on the year (see docs/en/data_quality.md); a breakdown larger than the total is an extraction or source error.
 
@@ -305,7 +327,7 @@ Reports with a stated total of solved crimes (2018-) and the sum of the numbered
 | `crimes_solved_prev_listed` | HUGEINT |  |
 | `n_unparsed` | BIGINT |  |
 
-### `qc_unparsed_top` (table, 702 rows)
+### `qc_unparsed_top` (table, 733 rows)
 
 Fragments that were not turned into observations, most frequent first: candidates for new wordings in src/police_reports/reference.py.
 
@@ -319,7 +341,7 @@ Fragments that were not turned into observations, most frequent first: candidate
 
 ## Views
 
-### `v_annual_indicator` (view, 1,713 rows)
+### `v_annual_indicator` (view, 1,733 rows)
 
 Annual sums of every indicator with the number of days covered by the daily summaries of the year.
 
@@ -340,7 +362,7 @@ Annual sums of every indicator with the number of days covered by the daily summ
 | `name_en` | VARCHAR |  |
 | `name_ru` | VARCHAR |  |
 
-### `v_coverage_calendar` (view, 4,702 rows)
+### `v_coverage_calendar` (view, 4,798 rows)
 
 Every calendar day and the daily summaries with data whose period covers it: 0 = gap (no report), 2+ = overlapping periods.
 
@@ -350,7 +372,7 @@ Every calendar day and the daily summaries with data whose period covers it: 0 =
 | `n_reports` | BIGINT |  |
 | `report_ids` | INTEGER[] |  |
 
-### `v_coverage_month` (view, 154 rows)
+### `v_coverage_month` (view, 157 rows)
 
 Daily summaries with data per month (by the end of their period) and the number of days they cover (video-only summaries without text are not counted).
 
@@ -361,7 +383,7 @@ Daily summaries with data per month (by the end of their period) and the number 
 | `days_covered` | INTEGER |  |
 | `days_in_month` | INTEGER |  |
 
-### `v_crime_series` (view, 54,942 rows)
+### `v_crime_series` (view, 56,734 rows)
 
 Crime values rolled up to the broader type (parent_code): e.g. theft = theft + theft of personal property + residential theft + theft of state property + car theft. Use it for long series across changes of wording.
 
@@ -377,7 +399,7 @@ Crime values rolled up to the broader type (parent_code): e.g. theft = theft + t
 | `is_lower_bound` | BOOLEAN |  |
 | `crime_codes` | VARCHAR[] |  |
 
-### `v_crime_series_monthly` (view, 9,383 rows)
+### `v_crime_series_monthly` (view, 9,655 rows)
 
 Monthly sums of the rolled-up crime series (v_crime_series) with days covered and value per covered day.
 
@@ -395,7 +417,7 @@ Monthly sums of the rolled-up crime series (v_crime_series) with days covered an
 | `name_en` | VARCHAR |  |
 | `name_ru` | VARCHAR |  |
 
-### `v_daily_summary` (view, 3,100 rows)
+### `v_daily_summary` (view, 3,164 rows)
 
 One row per daily summary with its key indicators. rta_killed is 0 when the road traffic sentence names no deaths. crimes_solved_listed is the sum of the numbered breakdown (without types listed without a number).
 
@@ -424,7 +446,7 @@ One row per daily summary with its key indicators. rta_killed is 0 when the road
 | `n_observations` | INTEGER |  |
 | `n_unparsed` | INTEGER |  |
 
-### `v_monthly_indicator` (view, 10,862 rows)
+### `v_monthly_indicator` (view, 11,183 rows)
 
 Monthly sums of every indicator (reports grouped by the month of period_end), the number of reports that mention it, the days covered by all daily summaries of the month and the value per covered day.
 
@@ -445,7 +467,7 @@ Monthly sums of every indicator (reports grouped by the month of period_end), th
 | `name_en` | VARCHAR |  |
 | `name_ru` | VARCHAR |  |
 
-### `v_observation` (view, 73,485 rows)
+### `v_observation` (view, 75,793 rows)
 
 Every observation with its report, period, indicator and crime type names in three languages and the source sentence.
 
@@ -479,7 +501,7 @@ Every observation with its report, period, indicator and crime type names in thr
 | `phrase_hy` | VARCHAR |  |
 | `sentence_hy` | VARCHAR |  |
 
-### `v_report_indicator` (view, 72,668 rows)
+### `v_report_indicator` (view, 74,933 rows)
 
 Value of every indicator in every report (the same type can be mentioned in several sentences of a report: values are summed). is_lower_bound: at least one item was listed without a number (counted as 1).
 
@@ -499,7 +521,7 @@ Value of every indicator in every report (the same type can be mentioned in seve
 | `is_lower_bound` | BOOLEAN |  |
 | `n_items` | BIGINT |  |
 
-### `v_report_languages` (view, 3,111 rows)
+### `v_report_languages` (view, 3,175 rows)
 
 Titles and links of every report in Armenian, Russian and English (translations exist only for part of the reports).
 

@@ -4,7 +4,9 @@ VENV ?= .venv
 PY ?= $(if $(wildcard $(VENV)/bin/python),$(VENV)/bin/python,python3)
 UV := $(shell command -v uv 2>/dev/null)
 # INSECURE=1 switches off TLS verification for old.police.am (certificate expired 2026-08-17)
-FLAGS := $(if $(INSECURE),--insecure,)
+# SOURCE=old|mia|all picks the site for catalog/fetch/update/all: old.police.am (2013 - April 2026,
+# frozen), police.mia.gov.am (February 2026 -) or both (default)
+FLAGS := $(if $(INSECURE),--insecure,) $(if $(SOURCE),--source $(SOURCE),)
 RUN = PYTHONPATH=src $(PY) -m police_reports $(FLAGS)
 
 .PHONY: help install all catalog update fetch build docs test lint clean pack release download download-raw
@@ -12,9 +14,9 @@ RUN = PYTHONPATH=src $(PY) -m police_reports $(FLAGS)
 help:
 	@echo "make install   create $(VENV) and install the package with dev extras (editable)"
 	@echo "make all       full pipeline: catalog, fetch, build, docs"
-	@echo "make catalog   crawl the report list in hy/ru/en -> data/catalog/reports.json"
+	@echo "make catalog   find the reports in hy/ru/en on both sites -> data/catalog/{reports,mia_reports}.json"
 	@echo "make update    read only the first 3 list pages (new reports), then fetch, build, docs"
-	@echo "make fetch     download the report pages -> data/raw/reports"
+	@echo "make fetch     download the reports -> data/raw/reports (old site), data/raw/mia (new site)"
 	@echo "make build     (re)build data/police_reports.duckdb from the raw pages"
 	@echo "make docs      regenerate docs/data_dictionary.md and docs/*/{indicators,coverage}.md"
 	@echo "make test      run tests"
@@ -23,7 +25,8 @@ help:
 	@echo "make release   pack and publish a GitHub release data-YYYY-MM-DD (needs gh; publishes!)"
 	@echo "make download  download the latest published database into data/"
 	@echo "make download-raw  download the raw pages of the latest release into data/raw"
-	@echo "add INSECURE=1 to catalog/fetch/update/all while the site certificate is expired"
+	@echo "add SOURCE=mia to catalog/fetch/update/all to read only the new site police.mia.gov.am (old: SOURCE=old)"
+	@echo "add INSECURE=1 to catalog/fetch/update/all while the certificate of old.police.am is expired"
 
 install:
 ifdef UV

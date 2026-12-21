@@ -4,7 +4,8 @@
 
 The Police of the Republic of Armenia published a daily summary of the operational situation on its old website,
 [old.police.am](https://old.police.am/), in the section
-*News → Operational summaries → Statistical data* (*Վիճակագրական տվյալներ*), from June 2013 to April 2026. Each
+*News → Operational summaries → Statistical data* (*Վիճակագրական տվյալներ*), from June 2013 to April 2026, and among
+the news of its new website, [police.mia.gov.am](https://police.mia.gov.am/all-news), from February to July 2026. Each
 summary is a short Armenian text that gives, for the previous day (or weekend), the number of crimes solved by
 type, wanted and missing persons found, and road traffic accidents with their casualties. Part of the summaries
 were also published in Russian and English.
@@ -15,8 +16,8 @@ descriptions of indicators in Armenian, English and Russian.
 
 | | |
 |---|---|
-| Reports | 3,111 in Armenian (2013-06-04 … 2026-04-15), of which 3,100 daily summaries; 1,776 Russian and 1,770 English translations |
-| Observations | ~73,500 values of 259 indicators (crime types × measure, totals, persons, road traffic accidents) |
+| Reports | 3,175 in Armenian (2013-06-04 … 2026-07-20), of which 3,164 daily summaries: 3,111 reports from old.police.am and 64 from police.mia.gov.am; 1,787 Russian and 1,781 English translations |
+| Observations | ~75,800 values of 259 indicators (crime types × measure, totals, persons, road traffic accidents) |
 | Crime types | 160 types in 19 groups, with a hierarchy for series that survive changes of wording |
 | Extraction | 98.9 % of the numbers of statistical sentences are turned into observations; the rest is kept for review |
 
@@ -26,7 +27,7 @@ descriptions of indicators in Armenian, English and Russian.
 make install            # virtualenv + package (uv if available)
 make download           # the latest published database, if a data release exists
 # or build everything from the source site:
-make all INSECURE=1     # catalog, fetch, build, docs (INSECURE: the site certificate has expired)
+make all INSECURE=1     # catalog, fetch, build, docs (INSECURE: the certificate of old.police.am has expired)
 ```
 
 ```sql
@@ -59,7 +60,8 @@ Every table and column: [data dictionary](docs/data_dictionary.md) (generated fr
 src/police_reports/   Python package
   catalog.py            crawl the report lists (hy, ru, en) -> data/catalog/reports.json
   fetch.py              download the report pages -> data/raw/reports/<lang>/<slug>.html.gz
-  parsers/              HTML of list and report pages; sentences, sections, periods
+  mia.py                the new site police.mia.gov.am (JSON API): catalog and download -> data/catalog/mia_reports.json, data/raw/mia/
+  parsers/              HTML of list and report pages; JSON of the new site; sentences, sections, periods
   extract.py            figures from the Armenian text (observations)
   reference.py          crime groups and types (hy/en/ru) with the dictionary of Armenian wordings
   build.py              DuckDB database
@@ -75,6 +77,6 @@ tests/                tests (pytest)
 ## Licence and attribution
 
 The source texts are published by the Police of the Republic of Armenia. The code of this repository is open; when
-you use the data, cite the source (old.police.am) and this repository. The figures are operational data as
+you use the data, cite the sources (old.police.am, police.mia.gov.am) and this repository. The figures are operational data as
 published in daily press summaries, not official crime statistics: read [data quality](docs/en/data_quality.md)
 before drawing conclusions.

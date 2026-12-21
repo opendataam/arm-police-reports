@@ -14,12 +14,19 @@ make help           # все цели
 ## Обновление данных
 
 ```bash
-make update INSECURE=1   # первые 3 страницы списка (новые сводки) -> fetch -> build -> docs
-make all INSECURE=1      # полный обход всех страниц списка -> fetch -> build -> docs
+make update SOURCE=mia   # только новый сайт: лента новостей (первые 3 страницы) + поиск -> fetch -> build -> docs
+make update INSECURE=1   # оба сайта: первые 3 страницы списка (новые сводки) -> fetch -> build -> docs
+make all INSECURE=1      # полный обход всех страниц списков обоих сайтов -> fetch -> build -> docs
 ```
 
 `INSECURE=1` (или `--insecure`, или `POLICE_REPORTS_INSECURE=1`) отключает проверку TLS — это нужно, пока
 сертификат old.police.am просрочен (см. [источник](sources.md)). Без этого флага сборщик проверяет сертификаты.
+
+`SOURCE=mia` (в CLI: `--source mia`) читает только новый сайт police.mia.gov.am, `SOURCE=old` — только old.police.am;
+без него читаются оба. Старый сайт не обновляется с апреля 2026 года, поэтому обычное обновление —
+`make update SOURCE=mia`; `INSECURE` ему не нужен и на новый сайт никогда не действует. Последняя сводка на новом
+сайте вышла 2026-07-20: если сводки вернутся под другим заголовком, измените `MIA_TITLE_MARK` и `MIA_SEARCH_QUERY` в
+`src/police_reports/config.py`.
 
 Загружаются только недостающие страницы; `fetch --force` загружает всё заново. `build` всегда пересобирает базу из
 исходных страниц (около 20 секунд) в `data/police_reports.building.duckdb` и заменяет базу только после успешного
@@ -78,8 +85,12 @@ make download    # скачать и проверить последнюю ба�
 ```
 data/catalog/reports.json      список сводок на всех языках (в git)
 data/catalog/fetched.json      журнал загрузки: статус, размер, SHA-256, время (в git)
+data/catalog/mia_reports.json  сводки нового сайта, все языки (в git)
+data/catalog/mia_fetched.json  журнал загрузки нового сайта (в git)
 data/raw/list/<lang>/          страницы списков (gzip)
 data/raw/reports/<lang>/       страницы сводок (gzip)
+data/raw/mia/list/, search/    ответы ленты новостей и поиска нового сайта, JSON (gzip)
+data/raw/mia/articles/<lang>/  статьи нового сайта, JSON (gzip)
 data/police_reports.duckdb     база данных
 data/release/                  файлы релиза
 ```

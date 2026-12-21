@@ -10,7 +10,7 @@ so every data collection is published as a GitHub release of the repository:
   ===============================  ============================================
   ``police_reports.duckdb.xz``      the DuckDB database
   ``police_reports-parquet.zip``    every table and view as Parquet + data dictionary
-  ``police_reports-raw.tar.xz``     ``raw/`` (list and report pages) and ``catalog/``
+  ``police_reports-raw.tar.xz``     ``raw/`` (list and report pages, both sites) and ``catalog/``
   ``SHA256SUMS``                   checksums of the assets
   ===============================  ============================================
 
@@ -122,7 +122,8 @@ def _notes(con, tag: str, date: str, commit: str, out: Path) -> Path:
     assets = "\n".join(f"| `{n}` | {(out / n).stat().st_size / 1e6:.1f} MB |" for n in ASSETS.values())
     url = f"https://github.com/{repo()}"
     text = f"""Snapshot of the daily operational summaries of the Police of Armenia (old.police.am, section
-"Statistical data"), collected on {date}. The database was built with the code of commit
+"Statistical data", 2013 - April 2026; police.mia.gov.am, news section, February 2026 -), collected on {date}.
+The database was built with the code of commit
 [`{commit[:7]}`]({url}/commit/{commit}).
 
 ## Files
@@ -133,7 +134,7 @@ def _notes(con, tag: str, date: str, commit: str, out: Path) -> Path:
 
 * `police_reports.duckdb.xz` — DuckDB database (description: [database.md]({url}/blob/{commit}/docs/en/database.md));
 * `police_reports-parquet.zip` — all tables and views as Parquet + data dictionary;
-* `police_reports-raw.tar.xz` — raw data: list and report pages (`raw/`) and manifests (`catalog/`);
+* `police_reports-raw.tar.xz` — raw data: list and report pages of both sites (`raw/`) and manifests (`catalog/`);
 * `SHA256SUMS` — checksums.
 
 ## Usage

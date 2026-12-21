@@ -14,12 +14,19 @@ make help           # all targets
 ## Updating the data
 
 ```bash
-make update INSECURE=1   # first 3 list pages (new reports) -> fetch -> build -> docs
-make all INSECURE=1      # full crawl of all list pages -> fetch -> build -> docs
+make update SOURCE=mia   # new site only: news list (first 3 pages) + search -> fetch -> build -> docs
+make update INSECURE=1   # both sites: first 3 list pages (new reports) -> fetch -> build -> docs
+make all INSECURE=1      # full crawl of all list pages of both sites -> fetch -> build -> docs
 ```
 
 `INSECURE=1` (or `--insecure`, or `POLICE_REPORTS_INSECURE=1`) switches off TLS verification, needed while the
 certificate of old.police.am is expired (see [sources](sources.md)). Without it the collector verifies certificates.
+
+`SOURCE=mia` (CLI: `--source mia`) reads only the new site police.mia.gov.am and `SOURCE=old` only old.police.am;
+without it both are read. The old site has not been updated since April 2026, so `make update SOURCE=mia` is the
+routine update; it needs no `INSECURE`, which never applies to the new site. The new site published its last summary
+on 2026-07-20: if the summaries come back under another title, change `MIA_TITLE_MARK` and `MIA_SEARCH_QUERY` in
+`src/police_reports/config.py`.
 
 Only missing pages are downloaded; `fetch --force` downloads everything again. `build` always rebuilds the database
 from the raw pages (about 20 seconds) into `data/police_reports.building.duckdb` and replaces the database only when
@@ -77,8 +84,12 @@ make download    # download and verify the latest database into data/
 ```
 data/catalog/reports.json      list of reports, all languages (in git)
 data/catalog/fetched.json      download log: status, size, SHA-256, time (in git)
+data/catalog/mia_reports.json  summaries of the new site, all languages (in git)
+data/catalog/mia_fetched.json  download log of the new site (in git)
 data/raw/list/<lang>/          list pages (gzip)
 data/raw/reports/<lang>/       report pages (gzip)
+data/raw/mia/list/, search/    news list and search answers of the new site, JSON (gzip)
+data/raw/mia/articles/<lang>/  articles of the new site, JSON (gzip)
 data/police_reports.duckdb     database
 data/release/                  release assets
 ```

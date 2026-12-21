@@ -47,6 +47,8 @@ T = {
         "cov_title": "Coverage",
         "by_year": "Reports per year",
         "cols_year": ["year", "reports", "daily summaries", "with data", "Russian", "English", "templates", "observations", "unparsed"],
+        "by_source": "Reports per source site",
+        "cols_source": ["site", "reports", "daily summaries", "first published", "last published", "copies not loaded"],
         "qc": "Data quality checks",
         "cols_qc": ["check", "status", "issues", "details"],
         "build": "Build",
@@ -67,6 +69,9 @@ T = {
         "by_year": "Ամփոփագրեր ըստ տարիների",
         "cols_year": ["տարի", "հրապարակումներ", "օրական ամփոփագրեր", "տվյալներով", "ռուսերեն", "անգլերեն", "կաղապարներ",
                       "դիտարկումներ", "չմշակված"],
+        "by_source": "Ամփոփագրեր ըստ աղբյուր կայքի",
+        "cols_source": ["կայք", "հրապարակումներ", "օրական ամփոփագրեր", "առաջին հրապարակում", "վերջին հրապարակում",
+                        "չբեռնված կրկնօրինակներ"],
         "qc": "Տվյալների որակի ստուգումներ",
         "cols_qc": ["ստուգում", "կարգավիճակ", "խնդիրներ", "մանրամասներ"],
         "build": "Կառուցում",
@@ -88,6 +93,9 @@ T = {
         "by_year": "Сводки по годам",
         "cols_year": ["год", "публикаций", "ежедневных сводок", "с данными", "на русском", "на английском", "шаблоны",
                       "наблюдений", "не разобрано"],
+        "by_source": "Сводки по сайтам-источникам",
+        "cols_source": ["сайт", "публикаций", "ежедневных сводок", "первая публикация", "последняя публикация",
+                        "незагруженных копий"],
         "qc": "Проверки качества данных",
         "cols_qc": ["проверка", "статус", "проблем", "подробности"],
         "build": "Сборка",
@@ -144,12 +152,18 @@ def write_coverage(con, docs_dir: Path) -> None:
                count(*) FILTER (WHERE report_type = 'daily_summary' AND n_observations > 0), count(*) FILTER (WHERE has_ru), count(*) FILTER (WHERE has_en),
                string_agg(DISTINCT template, ', ' ORDER BY template), sum(n_observations), sum(n_unparsed)
         FROM report r GROUP BY ALL ORDER BY y""").fetchall()
+    sources = con.execute("""
+        SELECT r.source, count(*), count(*) FILTER (WHERE report_type = 'daily_summary'),
+               min(published_at)::DATE, max(published_at)::DATE,
+               (SELECT count(*) FROM report_copy c WHERE c.source = r.source)
+        FROM report r GROUP BY r.source ORDER BY min(published_at)""").fetchall()
     qc = con.execute("SELECT * FROM qc_summary ORDER BY check_name").fetchall()
     meta = con.execute("SELECT key, value FROM meta_build ORDER BY key").fetchall()
     for lang in LANGS:
         tx = T[lang]
         lines = [f"# {tx['cov_title']}", "", tx["gen"], "", f"## {tx['by_year']}", ""]
         lines += _table(tx["cols_year"], years)
+        lines += [f"## {tx['by_source']}", ""] + _table(tx["cols_source"], sources)
         lines += [f"## {tx['qc']}", ""] + _table(tx["cols_qc"], qc)
         lines += [f"## {tx['build']}", ""] + _table(tx["cols_build"], meta)
         (docs_dir / lang / "coverage.md").write_text("\n".join(lines), encoding="utf-8")

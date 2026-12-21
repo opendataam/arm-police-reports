@@ -1,7 +1,7 @@
 [project]
 name = "arm-police-reports"
 version = "0.1.0"
-description = "Collector and DuckDB database of the daily operational summaries of the Police of Armenia (old.police.am, 'Statistical data')"
+description = "Collector and DuckDB database of the daily operational summaries of the Police of Armenia (old.police.am, police.mia.gov.am)"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

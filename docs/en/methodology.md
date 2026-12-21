@@ -35,7 +35,7 @@ were solved" (`registered` = `solved` = N); "solved: X N" (`solved`); "registere
 The total gives `total.all.solved` and `total.all.solved_prev`; the breakdown gives `solved` by type; the sentence
 "Of crimes committed earlier, solved were …" gives `solved_prev` by type.
 
-**t2025** (April 2025 – April 2026). Bullet lines with the number first, and lists without numbers:
+**t2025** (April 2025 – July 2026). Bullet lines with the number first, and lists without numbers:
 
 > Բացահայտվել է 135 հանցագործություն, որոնցից 9-ը՝ նախկինում կատարված։ Մասնավորապես՝
 > ☑️43 դեպք՝ տրանսպորտային միջոց վարելու իրավունքից զրկված … անձի կողմից տրանսպորտային միջոց վարելու

@@ -30,6 +30,8 @@ The build runs the checks of `sql/qc.sql`; results are in `qc_summary` and the `
 | Gaps | about 250 days in 13 years are not covered by any summary (missing reports, holidays) | `v_coverage_calendar`, `qc_calendar`; normalise by `days_covered` |
 | Overlaps | 28 days are covered twice (a holiday summary next to the daily ones, duplicates) | `qc_calendar` |
 | Translations | Russian and English exist only for part of the reports | figures come from Armenian only |
+| Two sites in 2026 | the summaries of 13 February – 20 July 2026 that the old site lacks come from police.mia.gov.am (`report.source`); none was published after 20 July 2026 | the series end in July 2026 |
+| Summaries published twice | 23 summaries of February – April 2026 are on both sites and 2 were published twice on the new site; one publication is loaded (the old site; on the new site the later one). In 4 cases the two texts differ (a typo or a correction) | `report_copy`, `same_values` |
 
 ## Extraction quality
 
@@ -53,3 +55,4 @@ The build runs the checks of `sql/qc.sql`; results are in `qc_summary` and the `
 | `keyword_matches`, `implicit_items` | items classified by keyword; items without a number |
 | `summaries_without_observations`, `summaries_without_rta` | summaries without figures / without traffic figures |
 | `translations` | number of Russian and English pages |
+| `copies` | second publications whose text gives other values than the loaded report |

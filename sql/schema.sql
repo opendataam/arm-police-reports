@@ -1,8 +1,10 @@
 -- DuckDB schema of the database of the daily operational summaries of the Police of Armenia
--- (old.police.am, section "News -> Operational summaries -> Statistical data").
+-- (old.police.am, section "News -> Operational summaries -> Statistical data", 2013 - April 2026;
+-- police.mia.gov.am, news section, February 2026 -).
 -- Table prefixes:
 --   meta_    provenance and build information
---   report*  the reports themselves: one row per report, its pages in every language, its sentences
+--   report*  the reports themselves: one row per report, its pages in every language, its sentences,
+--            its second publications (copies)
 --   dim_     reference dimensions, multilingual (hy / en / ru)
 --   fact_    indicator values extracted from the report texts
 --   stg_     extraction leftovers (numbers that were not turned into observations)
@@ -20,20 +22,21 @@ CREATE TABLE meta_language (
     name_en     VARCHAR,
     name_native VARCHAR
 );
-COMMENT ON TABLE meta_language IS 'Languages of the source site and of the reference tables. lang is ISO 639-1; site_code is the URL segment used by old.police.am (Armenian = am).';
+COMMENT ON TABLE meta_language IS 'Languages of the source sites and of the reference tables. lang is ISO 639-1; site_code is the URL segment used by old.police.am (Armenian = am).';
 
 CREATE TABLE meta_build (
     key   VARCHAR PRIMARY KEY,
     value VARCHAR
 );
-COMMENT ON TABLE meta_build IS 'Build information: source URL, build time, package version, counts.';
+COMMENT ON TABLE meta_build IS 'Build information: source URLs of both sites, build time, package version, counts.';
 
 ------------------------------------------------------------------------------
 -- reports
 ------------------------------------------------------------------------------
 CREATE TABLE report (
     report_id      INTEGER PRIMARY KEY,
-    slug           VARCHAR NOT NULL UNIQUE,
+    source         VARCHAR NOT NULL,
+    slug           VARCHAR NOT NULL,
     published_at   TIMESTAMP NOT NULL,
     report_type    VARCHAR NOT NULL,
     template       VARCHAR,
@@ -46,12 +49,14 @@ CREATE TABLE report (
     has_en         BOOLEAN,
     n_sentences    INTEGER,
     n_observations INTEGER,
-    n_unparsed     INTEGER
+    n_unparsed     INTEGER,
+    UNIQUE (source, slug)
 );
-COMMENT ON TABLE report IS 'One row per report of the section (the Armenian list is the master list). Daily summaries ("Operational situation in the republic") cover the period from period_start to period_end (a working day: 1 day; a Monday report: Friday to Monday, 3 days).';
-COMMENT ON COLUMN report.report_id IS 'Sequential id in the order of publication (1 = oldest)';
-COMMENT ON COLUMN report.slug IS 'File name of the report page https://old.police.am/news/view/<slug>.html (the same in every language)';
-COMMENT ON COLUMN report.published_at IS 'Publication time on the site, local time of Yerevan (UTC+4)';
+COMMENT ON TABLE report IS 'One row per report (the Armenian text is the master text): every item of the section "Statistical data" of the old site and every daily summary of the news section of the new site. A summary published on both sites, or twice on the new one, is one row; its other publications are in report_copy. Daily summaries ("Operational situation in the republic") cover the period from period_start to period_end (a working day: 1 day; a Monday report: Friday to Monday, 3 days).';
+COMMENT ON COLUMN report.report_id IS 'Sequential id in the order of publication (1 = oldest); assigned anew by every build';
+COMMENT ON COLUMN report.source IS 'Site the report was taken from: old.police.am (June 2013 - April 2026) | police.mia.gov.am (the new site, February 2026 -; only the summaries that the old site does not have)';
+COMMENT ON COLUMN report.slug IS 'Identifier of the report in the address of its Armenian page: old.police.am/news/view/<slug>.html (the same in every language) or police.mia.gov.am/articles/<type>/<slug> (translations have their own slugs, see report_page.url). Unique within a source';
+COMMENT ON COLUMN report.published_at IS 'Publication time on the site, local time of Yerevan (UTC+4); the new site gives UTC, converted here';
 COMMENT ON COLUMN report.report_type IS 'daily_summary (operational situation in the republic, statistical) | other (incident descriptions, videos)';
 COMMENT ON COLUMN report.template IS 'Text template of the daily summary, see docs/en/methodology.md: t2013 (2013-2018: registered and solved by crime type), t2018 (2018-2025: total solved, of which committed earlier, + breakdown "in particular"), t2025 (2025-: bullet lists "N cases: X, Y"; unnumbered lists), NULL for other items';
 COMMENT ON COLUMN report.period_start IS 'First day of the reporting period (the period runs from the morning of period_start to the morning of period_end)';
@@ -78,11 +83,43 @@ CREATE TABLE report_page (
     fetched_at   TIMESTAMP,
     PRIMARY KEY (report_id, lang)
 );
-COMMENT ON TABLE report_page IS 'Report pages in every language in which they are published (Armenian always; Russian and English translations exist for about 1,770 reports of 2013-2021 and of June-November 2025), with the full plain text.';
-COMMENT ON COLUMN report_page.list_page IS 'Page of the report list (100 reports per page, newest first) where the report was found';
+COMMENT ON TABLE report_page IS 'Report pages in every language in which they are published (Armenian always; Russian and English translations exist for about 1,770 reports of 2013-2021 and of June-November 2025 on the old site and for the summaries of 6-20 July 2026 on the new site), with the full plain text.';
+COMMENT ON COLUMN report_page.list_page IS 'Page of the report list of the old site (100 reports per page, newest first) where the report was found; NULL for the new site';
 COMMENT ON COLUMN report_page.text IS 'Plain text of the report body, one paragraph per line';
-COMMENT ON COLUMN report_page.bytes IS 'Size of the downloaded HTML page';
-COMMENT ON COLUMN report_page.sha256 IS 'Hash of the downloaded HTML page';
+COMMENT ON COLUMN report_page.bytes IS 'Size of the downloaded HTML page (old site) or JSON of the article (new site)';
+COMMENT ON COLUMN report_page.sha256 IS 'Hash of the downloaded HTML page or JSON';
+
+CREATE TABLE report_copy (
+    report_id      INTEGER NOT NULL,
+    source         VARCHAR NOT NULL,
+    slug           VARCHAR NOT NULL,
+    content_type   VARCHAR,
+    url            VARCHAR PRIMARY KEY,
+    title          VARCHAR,
+    published_at   TIMESTAMP,
+    same_values    BOOLEAN,
+    n_observations INTEGER,
+    text           VARCHAR,
+    n_chars        INTEGER,
+    bytes          INTEGER,
+    sha256         VARCHAR,
+    fetched_at     TIMESTAMP
+);
+COMMENT ON TABLE report_copy IS 'Second publications of a report, which are not loaded as reports (their values would be counted twice): the summaries of February-April 2026 that the new site repeats after the old one, and summaries published twice on the new site (the item of the news section, and of two such items the later one, is the report). A copy is matched to its report by the reporting period.';
+COMMENT ON COLUMN report_copy.report_id IS 'Report with the same reporting period (report)';
+COMMENT ON COLUMN report_copy.source IS 'Site of the copy: police.mia.gov.am';
+COMMENT ON COLUMN report_copy.slug IS 'Slug of the Armenian article of the copy';
+COMMENT ON COLUMN report_copy.content_type IS 'Content type of the article on the new site: news; a few summaries are misfiled by the editors (heroes) and are found only by the site search';
+COMMENT ON COLUMN report_copy.url IS 'Address of the copy';
+COMMENT ON COLUMN report_copy.title IS 'Title of the copy';
+COMMENT ON COLUMN report_copy.published_at IS 'Publication time of the copy, local time of Yerevan';
+COMMENT ON COLUMN report_copy.same_values IS 'TRUE if the text of the copy gives exactly the same indicator values as the report; FALSE: the texts differ (a correction or a typo in one of them), compare text with report_page.text';
+COMMENT ON COLUMN report_copy.n_observations IS 'Values that would be extracted from the copy';
+COMMENT ON COLUMN report_copy.text IS 'Plain text of the copy, one paragraph per line';
+COMMENT ON COLUMN report_copy.n_chars IS 'Length of the text, characters';
+COMMENT ON COLUMN report_copy.bytes IS 'Size of the downloaded JSON of the article';
+COMMENT ON COLUMN report_copy.sha256 IS 'Hash of the downloaded JSON';
+COMMENT ON COLUMN report_copy.fetched_at IS 'When the copy was downloaded (UTC)';
 
 CREATE TABLE report_sentence (
     report_id   INTEGER NOT NULL,
@@ -235,9 +272,9 @@ COMMENT ON COLUMN meta_build.value IS 'Property value';
 COMMENT ON COLUMN report.n_sentences IS 'Sentences of the Armenian text (report_sentence)';
 COMMENT ON COLUMN report_page.report_id IS 'Report (report)';
 COMMENT ON COLUMN report_page.lang IS 'Language of the page: hy, ru, en';
-COMMENT ON COLUMN report_page.url IS 'Address of the page on old.police.am';
+COMMENT ON COLUMN report_page.url IS 'Address of the page on old.police.am or police.mia.gov.am';
 COMMENT ON COLUMN report_page.title IS 'Title of the page';
-COMMENT ON COLUMN report_page.published_at IS 'Publication time shown in the list of the section (local time)';
+COMMENT ON COLUMN report_page.published_at IS 'Publication time shown in the list of the section or of the news (local time of Yerevan)';
 COMMENT ON COLUMN report_page.n_chars IS 'Length of the text, characters';
 COMMENT ON COLUMN report_page.fetched_at IS 'When the page was downloaded (UTC)';
 COMMENT ON COLUMN report_sentence.report_id IS 'Report (report)';

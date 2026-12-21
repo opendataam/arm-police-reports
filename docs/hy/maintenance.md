@@ -14,13 +14,20 @@ make help           # բոլոր թիրախները
 ## Տվյալների թարմացում
 
 ```bash
-make update INSECURE=1   # ցանկի առաջին 3 էջերը (նոր ամփոփագրեր) -> fetch -> build -> docs
-make all INSECURE=1      # ցանկի բոլոր էջերի ամբողջական շրջանցում -> fetch -> build -> docs
+make update SOURCE=mia   # միայն նոր կայքը. նորությունների ցանկ (առաջին 3 էջերը) + որոնում -> fetch -> build -> docs
+make update INSECURE=1   # երկու կայքերը. ցանկի առաջին 3 էջերը (նոր ամփոփագրեր) -> fetch -> build -> docs
+make all INSECURE=1      # երկու կայքերի ցանկերի բոլոր էջերի ամբողջական շրջանցում -> fetch -> build -> docs
 ```
 
 `INSECURE=1`-ը (կամ `--insecure`, կամ `POLICE_REPORTS_INSECURE=1`) անջատում է TLS ստուգումը. դա անհրաժեշտ է, քանի
 դեռ old.police.am-ի վկայականի ժամկետն անցած է (տե՛ս [աղբյուր](sources.md))։ Առանց այդ դրոշի հավաքիչը ստուգում է
 վկայականները։
+
+`SOURCE=mia`-ն (CLI-ում՝ `--source mia`) կարդում է միայն նոր կայքը՝ police.mia.gov.am, `SOURCE=old`-ը՝ միայն
+old.police.am-ը. առանց դրա կարդացվում են երկուսն էլ։ Հին կայքը 2026 թ. ապրիլից չի թարմացվում, ուստի սովորական
+թարմացումը `make update SOURCE=mia`-ն է. `INSECURE` դրան պետք չէ, և այն նոր կայքի վրա երբեք չի ազդում։ Նոր կայքում
+վերջին ամփոփագիրը հրապարակվել է 2026-07-20-ին. եթե ամփոփագրերը վերադառնան այլ վերնագրով, փոխեք `MIA_TITLE_MARK` և
+`MIA_SEARCH_QUERY` արժեքները `src/police_reports/config.py` ֆայլում։
 
 Ներբեռնվում են միայն բացակայող էջերը. `fetch --force`-ը ամեն ինչ ներբեռնում է նորից։ `build`-ը միշտ վերակառուցում է
 բազան սկզբնական էջերից (մոտ 20 վայրկյան) `data/police_reports.building.duckdb` ֆայլում և բազան փոխարինում է միայն
@@ -79,8 +86,12 @@ make download    # ներբեռնել և ստուգել վերջին բազան 
 ```
 data/catalog/reports.json      ամփոփագրերի ցանկը բոլոր լեզուներով (git-ում)
 data/catalog/fetched.json      ներբեռնման մատյան. կարգավիճակ, չափ, SHA-256, ժամ (git-ում)
+data/catalog/mia_reports.json  նոր կայքի ամփոփագրերը՝ բոլոր լեզուներով (git-ում)
+data/catalog/mia_fetched.json  նոր կայքի ներբեռնման մատյան (git-ում)
 data/raw/list/<lang>/          ցանկի էջեր (gzip)
 data/raw/reports/<lang>/       ամփոփագրերի էջեր (gzip)
+data/raw/mia/list/, search/    նոր կայքի նորությունների ցանկի և որոնման պատասխաններ, JSON (gzip)
+data/raw/mia/articles/<lang>/  նոր կայքի հոդվածներ, JSON (gzip)
 data/police_reports.duckdb     տվյալների բազա
 data/release/                  թողարկման ֆայլեր
 ```
