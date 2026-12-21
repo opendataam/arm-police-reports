@@ -7,7 +7,7 @@ UV := $(shell command -v uv 2>/dev/null)
 FLAGS := $(if $(INSECURE),--insecure,)
 RUN = PYTHONPATH=src $(PY) -m police_reports $(FLAGS)
 
-.PHONY: help install all catalog update fetch build docs test lint clean pack release download
+.PHONY: help install all catalog update fetch build docs test lint clean pack release download download-raw
 
 help:
 	@echo "make install   create $(VENV) and install the package with dev extras (editable)"
@@ -22,6 +22,7 @@ help:
 	@echo "make pack      pack release assets into data/release/ (no upload)"
 	@echo "make release   pack and publish a GitHub release data-YYYY-MM-DD (needs gh; publishes!)"
 	@echo "make download  download the latest published database into data/"
+	@echo "make download-raw  download the raw pages of the latest release into data/raw"
 	@echo "add INSECURE=1 to catalog/fetch/update/all while the site certificate is expired"
 
 install:
@@ -67,6 +68,9 @@ release:
 
 download:
 	$(RUN) download
+
+download-raw:
+	$(RUN) download --parts raw
 
 clean:
 	rm -f data/police_reports.duckdb data/*.building.duckdb
