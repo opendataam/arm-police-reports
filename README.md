@@ -66,7 +66,7 @@ their results, so they can be read on GitHub as they are; `make lab` opens them 
 | The database: tables, views, indicators, series, export | [01_quickstart](notebooks/en/01_quickstart.ipynb) | [01_quickstart](notebooks/hy/01_quickstart.ipynb) | [01_quickstart](notebooks/ru/01_quickstart.ipynb) |
 | Crime types and groups, long series, wordings, measures | [02_crime](notebooks/en/02_crime.ipynb) | [02_crime](notebooks/hy/02_crime.ipynb) | [02_crime](notebooks/ru/02_crime.ipynb) |
 | Road traffic accidents and casualties, seasons, wanted and missing persons | [03_road_traffic](notebooks/en/03_road_traffic.ipynb) | [03_road_traffic](notebooks/hy/03_road_traffic.ipynb) | [03_road_traffic](notebooks/ru/03_road_traffic.ipynb) |
-| Texts in three languages, search, coverage of the calendar, quality checks | [04_texts_quality](notebooks/en/04_texts_quality.ipynb) | [04_texts_quality](notebooks/hy/04_texts_quality.ipynb) | [04_texts_quality](notebooks/ru/04_texts_quality.ipynb) |
+| Texts in three languages, search, the two source sites, coverage of the calendar, quality checks | [04_texts_quality](notebooks/en/04_texts_quality.ipynb) | [04_texts_quality](notebooks/hy/04_texts_quality.ipynb) | [04_texts_quality](notebooks/ru/04_texts_quality.ipynb) |
 
 ## Repository layout
 

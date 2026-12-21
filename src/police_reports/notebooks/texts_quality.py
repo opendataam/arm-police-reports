@@ -159,17 +159,19 @@ NOTEBOOK = Notebook(
             en="""
             ## Translations
 
-            Russian and English versions exist for 2013–2021 and for June–November 2025.
+            Russian and English versions exist for 2013–2021, for June–November 2025 and, on the new site, for July 2026.
             """,
             hy="""
             ## Թարգմանություններ
 
-            Ռուսերեն և անգլերեն տարբերակներ կան 2013–2021 թթ. և 2025 թ. հունիս–նոյեմբեր ամիսների համար։
+            Ռուսերեն և անգլերեն տարբերակներ կան 2013–2021 թթ., 2025 թ. հունիս–նոյեմբեր ամիսների և, նոր կայքում, 2026 թ.
+            հուլիսի համար։
             """,
             ru="""
             ## Переводы
 
-            Русские и английские версии есть за 2013–2021 годы и за июнь–ноябрь 2025 года.
+            Русские и английские версии есть за 2013–2021 годы, за июнь–ноябрь 2025 года и, на новом сайте, за июль 2026
+            года.
             """,
         ),
         code('''
@@ -190,6 +192,108 @@ NOTEBOOK = Notebook(
                        min(published_at)::DATE AS first_published, max(published_at)::DATE AS last_published
                 FROM report_page GROUP BY ALL ORDER BY pages DESC
             """)
+        '''),
+        md(
+            en="""
+            ## Two sites
+
+            Until April 2026 the summaries were published in a section of old.police.am; from February to July 2026
+            they were news items of police.mia.gov.am. `report.source` names the site a summary was taken from: the old
+            site wherever it has the summary, the new one for the rest.
+            """,
+            hy="""
+            ## Երկու կայք
+
+            Մինչև 2026 թ. ապրիլը ամփոփագրերը հրապարակվում էին old.police.am կայքի բաժնում, իսկ 2026 թ. փետրվարից
+            հուլիս՝ որպես police.mia.gov.am կայքի նորություններ։ `report.source` սյունակը ցույց է տալիս կայքը,
+            որտեղից վերցվել է ամփոփագիրը՝ հին կայքը, եթե ամփոփագիրն այնտեղ կա, և նորը՝ մնացածի համար։
+            """,
+            ru="""
+            ## Два сайта
+
+            До апреля 2026 года сводки публиковались в разделе old.police.am, а с февраля по июль 2026 года — как
+            новости police.mia.gov.am. `report.source` называет сайт, с которого взята сводка: старый сайт, если сводка
+            на нём есть, и новый — для остальных.
+            """,
+        ),
+        code('''
+            sites = q("""
+                SELECT date_trunc('month', period_end)::DATE AS month, source, count(*) AS summaries
+                FROM report WHERE report_type = 'daily_summary' AND period_end >= DATE '2025-10-01'
+                GROUP BY ALL ORDER BY month, source
+            """).pivot(index="month", columns="source", values="summaries").fillna(0).astype(int)
+
+            fig, ax = plt.subplots()
+            x, base = list(range(len(sites))), 0
+            for site in sites.columns:
+                ax.bar(x, sites[site], bottom=base, width=0.5, label=site, edgecolor="white", linewidth=1.5)
+                base = base + sites[site]
+            ax.set_xticks(x, [f"{MONTHS[month.month - 1]}\\n{month.year}" if i == 0 or month.month == 1 else MONTHS[month.month - 1] for i, month in enumerate(sites.index)])
+            ax.legend(loc="lower left", bbox_to_anchor=(0, 1), borderaxespad=0.2, ncols=2)
+            ax.set_title("⟦Daily summaries by month and site¦Օրական ամփոփագրերն ըստ ամիսների և կայքերի¦Ежедневные сводки по месяцам и сайтам⟧", pad=30)
+            plt.show()
+
+            sites
+        '''),
+        md(
+            en="""
+            A summary published on both sites, or twice on the new one, is loaded once. The other publication is kept
+            in `report_copy` with its full text, and `same_values` tells whether it gives the same figures as the
+            report.
+            """,
+            hy="""
+            Երկու կայքում կամ նոր կայքում երկու անգամ հրապարակված ամփոփագիրը բեռնվում է մեկ անգամ։ Մյուս
+            հրապարակումը պահվում է `report_copy` աղյուսակում՝ ամբողջական տեքստով, իսկ `same_values` սյունակը ցույց է
+            տալիս, թե արդյոք այն տալիս է նույն թվերը, ինչ ամփոփագիրը։
+            """,
+            ru="""
+            Сводка, опубликованная на обоих сайтах или дважды на новом, загружается один раз. Другая публикация
+            хранится в `report_copy` с полным текстом, а `same_values` показывает, даёт ли она те же числа, что и
+            сводка.
+            """,
+        ),
+        code('''
+            q("""
+                SELECT r.source AS report_site, c.content_type, c.same_values, count(*) AS second_publications,
+                       min(c.published_at)::DATE AS first_published, max(c.published_at)::DATE AS last_published
+                FROM report_copy c JOIN report r USING (report_id)
+                GROUP BY ALL ORDER BY report_site, c.content_type, c.same_values
+            """)
+        '''),
+        md(
+            en="""
+            Where the figures differ, compare the two texts word by word. `difflib` from the standard library returns
+            the fragments that are not the same: a truncated word, a notice missing at the end, or a type that only one
+            of the texts names.
+            """,
+            hy="""
+            Որտեղ թվերը տարբերվում են, համեմատեք երկու տեքստերը բառ առ բառ։ Ստանդարտ գրադարանի `difflib`-ը
+            վերադարձնում է չհամընկնող հատվածները՝ կիսատ բառ, վերջում բացակայող ծանուցում կամ տեսակ, որը նշված է
+            միայն տեքստերից մեկում։
+            """,
+            ru="""
+            Там, где числа расходятся, сравните два текста по словам. `difflib` из стандартной библиотеки возвращает
+            несовпадающие фрагменты: оборванное слово, отсутствующее в конце уведомление или вид, названный только в
+            одном из текстов.
+            """,
+        ),
+        code('''
+            import difflib
+            import re
+
+            pairs = q("""
+                SELECT r.period_end, p.text AS report_text, c.text AS copy_text
+                FROM report_copy c JOIN report r USING (report_id)
+                JOIN report_page p ON p.report_id = c.report_id AND p.lang = 'hy'
+                WHERE NOT c.same_values ORDER BY r.period_end, c.url
+            """)
+            rows = []
+            for pair in pairs.itertuples():
+                a, b = (re.findall(r"[\\w-]+", text) for text in (pair.report_text, pair.copy_text))
+                for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+                    if tag != "equal":
+                        rows.append({"period_end": pair.period_end.date(), "in_report": " ".join(a[i1:i2])[:100], "in_copy": " ".join(b[j1:j2])[:100]})
+            pd.DataFrame(rows)
         '''),
         md(
             en="""

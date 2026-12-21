@@ -40,17 +40,18 @@ NOTEBOOK = Notebook(
             en="""
             ## What was built
 
-            `meta_build` records the source, the build time and the number of reports.
+            `meta_build` records the two source sites, the build time and the number of reports taken from each site.
             """,
             hy="""
             ## Ինչ է կառուցվել
 
-            `meta_build` աղյուսակում գրանցված են աղբյուրը, կառուցման ժամանակը և ամփոփագրերի թիվը։
+            `meta_build` աղյուսակում գրանցված են երկու աղբյուր կայքերը, կառուցման ժամանակը և յուրաքանչյուր կայքից վերցված
+            ամփոփագրերի թիվը։
             """,
             ru="""
             ## Что собрано
 
-            В `meta_build` записаны источник, время сборки и число сводок.
+            В `meta_build` записаны оба сайта-источника, время сборки и число сводок, взятых с каждого сайта.
             """,
         ),
         code('''
@@ -99,28 +100,57 @@ NOTEBOOK = Notebook(
             en="""
             ## Reports
 
-            `report` has one row per publication. A daily summary covers the period from `period_start` to
-            `period_end`: one day on ordinary days, three days in a Monday summary (Friday to Monday).
+            `report` has one row per report. `source` names the site it was taken from: the archive of old.police.am
+            (June 2013 – April 2026) or the news of police.mia.gov.am (the summaries that the old site does not have, up
+            to July 2026). A daily summary covers the period from `period_start` to `period_end`: one day on ordinary
+            days, three days in a Monday summary (Friday to Monday).
             """,
             hy="""
             ## Ամփոփագրեր
 
-            `report` աղյուսակում յուրաքանչյուր հրապարակման համար կա մեկ տող։ Օրական ամփոփագիրն ընդգրկում է
-            `period_start`-ից `period_end` ժամանակահատվածը՝ սովորական օրերին մեկ օր, երկուշաբթի օրվա ամփոփագրում՝
-            երեք օր (ուրբաթից երկուշաբթի)։
+            `report` աղյուսակում յուրաքանչյուր ամփոփագրի համար կա մեկ տող։ `source` սյունակը ցույց է տալիս կայքը,
+            որտեղից այն վերցվել է՝ old.police.am-ի արխիվը (2013 թ. հունիս – 2026 թ. ապրիլ) կամ police.mia.gov.am-ի
+            նորությունները (այն ամփոփագրերը, որոնք հին կայքում չկան՝ մինչև 2026 թ. հուլիս)։ Օրական ամփոփագիրն
+            ընդգրկում է `period_start`-ից `period_end` ժամանակահատվածը՝ սովորական օրերին մեկ օր, երկուշաբթի օրվա
+            ամփոփագրում՝ երեք օր (ուրբաթից երկուշաբթի)։
             """,
             ru="""
             ## Сводки
 
-            В `report` — одна строка на публикацию. Ежедневная сводка охватывает период от `period_start` до
-            `period_end`: один день в обычные дни, три дня в сводке понедельника (с пятницы по понедельник).
+            В `report` — одна строка на сводку. `source` называет сайт, с которого она взята: архив old.police.am
+            (июнь 2013 – апрель 2026) или новости police.mia.gov.am (сводки, которых нет на старом сайте, до июля
+            2026). Ежедневная сводка охватывает период от `period_start` до `period_end`: один день в обычные дни, три
+            дня в сводке понедельника (с пятницы по понедельник).
             """,
         ),
         code('''
             q("""
-                SELECT report_id, published_at, report_type, template, period_start, period_end, period_days,
+                SELECT report_id, source, published_at, report_type, template, period_start, period_end, period_days,
                        has_ru, has_en, n_observations
                 FROM report ORDER BY published_at DESC LIMIT 5
+            """)
+        '''),
+        md(
+            en="""
+            Reports by site. A summary published on both sites is loaded once; its second publication is kept in
+            `report_copy` (see [Texts, languages, coverage and data quality](04_texts_quality.ipynb)).
+            """,
+            hy="""
+            Ամփոփագրերն ըստ կայքերի։ Երկու կայքում էլ հրապարակված ամփոփագիրը բեռնվում է մեկ անգամ, իսկ դրա երկրորդ
+            հրապարակումը պահվում է `report_copy` աղյուսակում (տե՛ս
+            [Տեքստեր, լեզուներ, ընդգրկում և տվյալների որակ](04_texts_quality.ipynb))։
+            """,
+            ru="""
+            Сводки по сайтам. Сводка, опубликованная на обоих сайтах, загружается один раз; её вторая публикация
+            хранится в `report_copy` (см. [Тексты, языки, охват и качество данных](04_texts_quality.ipynb)).
+            """,
+        ),
+        code('''
+            q("""
+                SELECT source, count(*) AS reports, count(*) FILTER (WHERE report_type = 'daily_summary') AS daily_summaries,
+                       min(published_at)::DATE AS first_published, max(published_at)::DATE AS last_published,
+                       min(period_end) AS first_period_end, max(period_end) AS last_period_end
+                FROM report GROUP BY ALL ORDER BY first_published
             """)
         '''),
         md(

@@ -67,7 +67,7 @@ Jupyter տետրեր՝ հարցումների, աղյուսակների և գծ�
 | Բազան՝ աղյուսակներ, դիտումներ, ցուցանիշներ, շարքեր, արտահանում | [01_quickstart](notebooks/hy/01_quickstart.ipynb) | [01_quickstart](notebooks/en/01_quickstart.ipynb) | [01_quickstart](notebooks/ru/01_quickstart.ipynb) |
 | Հանցագործությունների տեսակներ և խմբեր, երկար շարքեր, ձևակերպումներ, չափումներ | [02_crime](notebooks/hy/02_crime.ipynb) | [02_crime](notebooks/en/02_crime.ipynb) | [02_crime](notebooks/ru/02_crime.ipynb) |
 | ՃՏՊ-ներ և տուժածներ, սեզոնայնություն, հետախուզվողներ և անհետ կորածներ | [03_road_traffic](notebooks/hy/03_road_traffic.ipynb) | [03_road_traffic](notebooks/en/03_road_traffic.ipynb) | [03_road_traffic](notebooks/ru/03_road_traffic.ipynb) |
-| Տեքստեր երեք լեզվով, որոնում, օրացույցի ընդգրկում, որակի ստուգումներ | [04_texts_quality](notebooks/hy/04_texts_quality.ipynb) | [04_texts_quality](notebooks/en/04_texts_quality.ipynb) | [04_texts_quality](notebooks/ru/04_texts_quality.ipynb) |
+| Տեքստեր երեք լեզվով, որոնում, երկու աղբյուր կայքերը, օրացույցի ընդգրկում, որակի ստուգումներ | [04_texts_quality](notebooks/hy/04_texts_quality.ipynb) | [04_texts_quality](notebooks/en/04_texts_quality.ipynb) | [04_texts_quality](notebooks/ru/04_texts_quality.ipynb) |
 
 ## Պահոցի կառուցվածքը
 
