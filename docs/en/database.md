@@ -93,3 +93,7 @@ df = con.sql("SELECT * FROM v_annual_indicator WHERE indicator_group = 'rta'").d
 
 The Parquet export of every table and view is part of the data release (`police_reports-parquet.zip`, see
 [maintenance](maintenance.md)).
+
+More examples, with their results and charts, are in the [notebooks](../../notebooks/README.md):
+[getting started](../../notebooks/en/01_quickstart.ipynb), [crime types and long series](../../notebooks/en/02_crime.ipynb), [road traffic accidents and persons found](../../notebooks/en/03_road_traffic.ipynb), [texts, coverage and data quality](../../notebooks/en/04_texts_quality.ipynb).
+`make lab` opens them in JupyterLab.

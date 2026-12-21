@@ -93,3 +93,7 @@ df = con.sql("SELECT * FROM v_annual_indicator WHERE indicator_group = 'rta'").d
 
 Բոլոր աղյուսակների և դիտումների Parquet արտահանումը ներառված է տվյալների թողարկման մեջ
 (`police_reports-parquet.zip`, տե՛ս [սպասարկում](maintenance.md))։
+
+Ավելի շատ օրինակներ՝ արդյունքներով և գծապատկերներով, կան [տետրերում](../../notebooks/README.md).
+[արագ մեկնարկ](../../notebooks/hy/01_quickstart.ipynb), [հանցագործությունների տեսակներ և երկար շարքեր](../../notebooks/hy/02_crime.ipynb), [ՃՏՊ-ներ և հայտնաբերված անձինք](../../notebooks/hy/03_road_traffic.ipynb), [տեքստեր, ընդգրկում և տվյալների որակ](../../notebooks/hy/04_texts_quality.ipynb)։
+`make lab` հրամանը բացում է դրանք JupyterLab-ում։
