@@ -78,7 +78,9 @@ the PNG files `posters/<design>-<lang>.png` and `posters/README.md`, from `src/p
 figures stored in `posters/data.json`. It needs Chrome or Chromium (`POLICE_REPORTS_CHROME=<path>` picks the program)
 and access to Google Fonts. `make posters POSTER_FLAGS=--from-db` reads the figures from the database first; the copy
 of the posters quotes figures, so the command stops when one of them no longer matches the data — update `texts.py`
-then. `POSTER_FLAGS=--no-render` writes the pages only.
+then. `POSTER_FLAGS=--no-render` writes the pages only. `POSTER_FLAGS=--print` also writes the files for printing
+into `posters/print/`: a vector PDF of A3, a PDF with a 3 mm bleed on every side (`-bleed.pdf`, for a print shop that
+trims the sheet) and a PNG at 300 dpi.
 
 `make lab` opens the notebooks in JupyterLab for interactive work: `make lab NB=notebooks/ru/02_crime.ipynb` opens
 one notebook, `LAB_FLAGS=--no-browser` passes options to JupyterLab. JupyterLab saves what you run into the `.ipynb`
