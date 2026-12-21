@@ -85,7 +85,7 @@ injured ("in the past N days, M accidents were registered; K persons died, L wer
 
 ## The dictionary of crime types
 
-`reference.py` defines 19 groups and 160 types with names in Armenian, English and Russian. Each type has regular
+`reference.py` defines 19 groups and 167 types with names in Armenian, English and Russian. Each type has regular
 expressions for its Armenian wordings (genitive case, as in the texts); the first matching type wins, so specific
 types come before general ones. Types have a `parent_code` where the reports changed the level of detail over time:
 until 2017 "theft" (*գողություն*), later "theft of personal property", "residential theft", "theft of state

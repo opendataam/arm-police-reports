@@ -25,8 +25,8 @@ meta_language, meta_build (provenance); qc_* (quality checks)
 | `report_copy` | second publications of a report (the summaries of February–April 2026 repeated by the new site, double publications on the new site): site, URL, title, time, text, `same_values` |
 | `report_sentence` | every sentence of the Armenian text, its section, numbers found and used |
 | `fact_observation` | one row per value: report, sentence, indicator, crime type, measure, value, period, flags `distributive`, `is_implicit`, `match_kind`, the Armenian phrase |
-| `dim_indicator` | 259 indicators with names and descriptions in hy/en/ru and coverage (first and last date, number of reports) |
-| `dim_crime_type`, `dim_crime_group` | 160 crime types in 19 groups, hy/en/ru, with `parent_code` |
+| `dim_indicator` | 266 indicators with names and descriptions in hy/en/ru and coverage (first and last date, number of reports) |
+| `dim_crime_type`, `dim_crime_group` | 167 crime types in 19 groups, hy/en/ru, with `parent_code` |
 | `dim_measure` | registered, solved, solved committed earlier, count |
 | `dim_crime_alias` | every Armenian wording found and the type it was mapped to |
 | `stg_unparsed` | numbers not turned into observations, with the reason |

@@ -103,7 +103,7 @@ Sentences of the Armenian text of every report, with the section they were assig
 
 ## Dimensions
 
-### `dim_crime_alias` (table, 2,028 rows)
+### `dim_crime_alias` (table, 2,101 rows)
 
 Every distinct wording of a crime type found in the reports (normalised Armenian phrase, genitive case as in the text) and the type it was mapped to.
 
@@ -129,7 +129,7 @@ Broad groups of crime types (against the person, property, drugs, weapons, ...).
 | `name_en` | VARCHAR | Name in English |
 | `name_ru` | VARCHAR | Name in Russian |
 
-### `dim_crime_type` (table, 160 rows)
+### `dim_crime_type` (table, 167 rows)
 
 Crime (and incident) types named in the reports, with names in Armenian, English and Russian. Wording in the reports changed over time (e.g. "theft" until 2017, then "theft of personal property", "residential theft", ...); parent_code links a detailed type to the broader type, so long series can be built for the broader one (see v_crime_series).
 
@@ -146,7 +146,7 @@ Crime (and incident) types named in the reports, with names in Armenian, English
 | `description_en` | VARCHAR | Description in English: group and the narrower types it includes |
 | `description_ru` | VARCHAR | Description in Russian: group and the narrower types it includes |
 
-### `dim_indicator` (table, 259 rows)
+### `dim_indicator` (table, 266 rows)
 
 Indicators = everything that has a value in fact_observation: crime type x measure, totals, persons, road traffic accidents. Names and descriptions in three languages; coverage columns are filled by the build.
 
@@ -184,7 +184,7 @@ What a number counts: registered crimes, solved (detected) crimes of the period,
 
 ## Facts
 
-### `fact_observation` (table, 75,848 rows)
+### `fact_observation` (table, 75,993 rows)
 
 Indicator values extracted from the Armenian report texts: one row per number of a statistical sentence (a number shared by several crime types, "1 case each", gives one row per type). The period columns are copied from report for convenience. Sum value by (report_id, indicator_code) for the report value (v_report_indicator).
 
@@ -208,7 +208,7 @@ Indicator values extracted from the Armenian report texts: one row per number of
 
 ## Staging
 
-### `stg_unparsed` (table, 858 rows)
+### `stg_unparsed` (table, 771 rows)
 
 Numbers in statistical sentences that were not turned into observations (unknown wording, ambiguous construction), for review and for extending the dictionary in src/police_reports/reference.py.
 
@@ -327,7 +327,7 @@ Reports with a stated total of solved crimes (2018-) and the sum of the numbered
 | `crimes_solved_prev_listed` | HUGEINT |  |
 | `n_unparsed` | BIGINT |  |
 
-### `qc_unparsed_top` (table, 733 rows)
+### `qc_unparsed_top` (table, 665 rows)
 
 Fragments that were not turned into observations, most frequent first: candidates for new wordings in src/police_reports/reference.py.
 
@@ -341,7 +341,7 @@ Fragments that were not turned into observations, most frequent first: candidate
 
 ## Views
 
-### `v_annual_indicator` (view, 1,733 rows)
+### `v_annual_indicator` (view, 1,775 rows)
 
 Annual sums of every indicator with the number of days covered by the daily summaries of the year.
 
@@ -383,7 +383,7 @@ Daily summaries with data per month (by the end of their period) and the number 
 | `days_covered` | INTEGER |  |
 | `days_in_month` | INTEGER |  |
 
-### `v_crime_series` (view, 56,734 rows)
+### `v_crime_series` (view, 56,894 rows)
 
 Crime values rolled up to the broader type (parent_code): e.g. theft = theft + theft of personal property + residential theft + theft of state property + car theft. Use it for long series across changes of wording.
 
@@ -399,7 +399,7 @@ Crime values rolled up to the broader type (parent_code): e.g. theft = theft + t
 | `is_lower_bound` | BOOLEAN |  |
 | `crime_codes` | VARCHAR[] |  |
 
-### `v_crime_series_monthly` (view, 9,655 rows)
+### `v_crime_series_monthly` (view, 9,766 rows)
 
 Monthly sums of the rolled-up crime series (v_crime_series) with days covered and value per covered day.
 
@@ -446,7 +446,7 @@ One row per daily summary with its key indicators. rta_killed is 0 when the road
 | `n_observations` | INTEGER |  |
 | `n_unparsed` | INTEGER |  |
 
-### `v_monthly_indicator` (view, 11,183 rows)
+### `v_monthly_indicator` (view, 11,296 rows)
 
 Monthly sums of every indicator (reports grouped by the month of period_end), the number of reports that mention it, the days covered by all daily summaries of the month and the value per covered day.
 
@@ -467,7 +467,7 @@ Monthly sums of every indicator (reports grouped by the month of period_end), th
 | `name_en` | VARCHAR |  |
 | `name_ru` | VARCHAR |  |
 
-### `v_observation` (view, 75,848 rows)
+### `v_observation` (view, 75,993 rows)
 
 Every observation with its report, period, indicator and crime type names in three languages and the source sentence.
 
@@ -501,7 +501,7 @@ Every observation with its report, period, indicator and crime type names in thr
 | `phrase_hy` | VARCHAR |  |
 | `sentence_hy` | VARCHAR |  |
 
-### `v_report_indicator` (view, 74,988 rows)
+### `v_report_indicator` (view, 75,160 rows)
 
 Value of every indicator in every report (the same type can be mentioned in several sentences of a report: values are summed). is_lower_bound: at least one item was listed without a number (counted as 1).
 

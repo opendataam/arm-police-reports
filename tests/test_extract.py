@@ -161,3 +161,23 @@ def test_rta_injured_after_a_pause_mark_or_a_dash():
     assert obs("Անցած 1 օրվա ընթացքում հանրապետությունում արձանագրվել է ճանապարհատրանսպորտային 13 պատահար. "
                "1 մարդ զոհվել է, 13–ը՝ ստացել տարբեր աստիճանի մարմնական վնասվածքներ։") == {
         "rta.accidents.count": 13, "rta.killed.count": 1, "rta.injured.count": 13}
+
+
+def test_article_names_with_commas_and_conjunctions_2025():
+    """Lists without numbers of 2025-2026: one article name can span several comma or "և" separated parts."""
+    found, unknown = segment_types(
+        "ապօրինի կերպով հրազեն պատրաստելու, դրանք ձևափոխելու կամ նորոգելու, ուրիշի գույքն ապօրինաբար օգտագործելու, "
+        "իրացման նպատակով կեղծ ալկոհոլային խմիչքների և այլ արտադրանքի շրջանառության, կաշառք տալու, ստանալու, միջնորդության, "
+        "փաստաթղթեր, դրոշմներ կնիքներ հափշտակելու, շորթելու, հավաք անցկացնելուն նպաստելու, հավաք անցկացնելուն կամ դրան մասնակցելուն խոչընդոտելու, "
+        "անվտանգության պահանջներին չհամապատասխանող հումքերի և ապրանքների շրջանառության")
+    assert [f[0] for f in found] == ["illegal_arms", "unlawful_use_of_property", "unsafe_goods", "bribe_giving", "bribe_mediation",
+                                     "document_theft", "assembly_obstruction", "unsafe_goods"]
+    assert {f[2] for f in found} == {"pattern"} and not unknown
+
+
+def test_registered_without_the_auxiliary_verb():
+    # "Գրանցվել [է] ...": the dropped auxiliary verb changes neither the type nor the measure
+    for text in ("Գրանցվել է զենք-զինամթերք կամավոր հանձնելու 2 դեպք", "Գրանցվել զենք-զինամթերք կամավոր հանձնելու 2 դեպք"):
+        ex = extract("Բացահայտվել է 10 հանցագործություն։\n" + text)
+        o = [o for o in ex.observations if o.crime_code == "weapons_voluntary_surrender"]
+        assert [(x.measure, x.value, x.match_kind) for x in o] == [("registered", 2, "pattern")], text
