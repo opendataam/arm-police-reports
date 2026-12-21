@@ -69,6 +69,12 @@ Jupyter տետրեր՝ հարցումների, աղյուսակների և գծ�
 | ՃՏՊ-ներ և տուժածներ, սեզոնայնություն, հետախուզվողներ և անհետ կորածներ | [03_road_traffic](notebooks/hy/03_road_traffic.ipynb) | [03_road_traffic](notebooks/en/03_road_traffic.ipynb) | [03_road_traffic](notebooks/ru/03_road_traffic.ipynb) |
 | Տեքստեր երեք լեզվով, որոնում, երկու աղբյուր կայքերը, օրացույցի ընդգրկում, որակի ստուգումներ | [04_texts_quality](notebooks/hy/04_texts_quality.ipynb) | [04_texts_quality](notebooks/en/04_texts_quality.ipynb) | [04_texts_quality](notebooks/ru/04_texts_quality.ipynb) |
 
+## Պաստառներ
+
+Ինֆոգրաֆիկական պաստառներ ոստիկանության բացահայտած հանցագործությունների մասին. երեք ձևավորում՝ հայերեն, ռուսերեն և
+անգլերեն (A3, PNG)՝ [պաստառներ](posters/README.md)։ Դրանք ստեղծվում են `src/police_reports/posters/` պանակից
+`make posters` հրամանով։
+
 ## Պահոցի կառուցվածքը
 
 ```
@@ -83,11 +89,13 @@ src/police_reports/   Python փաթեթ
   docs.py               ավտոմատ ստեղծվող փաստաթղթեր
   release.py            տվյալների թողարկումներ GitHub-ում (pack, publish, download)
   notebooks/            օրինակներով տետրերի բջիջները (տեքստը՝ en / hy / ru, ընդհանուր կոդ)
+  posters/              պաստառների թվերը, տեքստերը (hy / ru / en) և ձևավորումները
 sql/                  schema.sql (աղյուսակներ և մեկնաբանություններ), views.sql, qc.sql (որակի ստուգումներ)
 data/catalog/         ամփոփագրերի ցանկ և ներբեռնման մատյան (git-ում)
 data/raw/, data/*.duckdb  սկզբնական էջեր և բազա (git-ում չեն, հրապարակվում են որպես թողարկման ֆայլեր)
 docs/                 փաստաթղթեր en / hy / ru
 notebooks/            օրինակներով տետրեր en / hy / ru (ստեղծվում են ավտոմատ, պահվում են արդյունքներով)
+posters/              ինֆոգրաֆիկական պաստառներ hy / ru / en (ստեղծվում են ավտոմատ. PNG, սկզբնական էջեր, թվեր)
 tests/                թեստեր (pytest)
 ```
 

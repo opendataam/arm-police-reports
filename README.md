@@ -68,6 +68,11 @@ their results, so they can be read on GitHub as they are; `make lab` opens them 
 | Road traffic accidents and casualties, seasons, wanted and missing persons | [03_road_traffic](notebooks/en/03_road_traffic.ipynb) | [03_road_traffic](notebooks/hy/03_road_traffic.ipynb) | [03_road_traffic](notebooks/ru/03_road_traffic.ipynb) |
 | Texts in three languages, search, the two source sites, coverage of the calendar, quality checks | [04_texts_quality](notebooks/en/04_texts_quality.ipynb) | [04_texts_quality](notebooks/hy/04_texts_quality.ipynb) | [04_texts_quality](notebooks/ru/04_texts_quality.ipynb) |
 
+## Posters
+
+Infographic posters on the crimes solved by the police: three designs in Armenian, Russian and English (A3, PNG) —
+[posters](posters/README.md). They are generated from `src/police_reports/posters/` by `make posters`.
+
 ## Repository layout
 
 ```
@@ -82,11 +87,13 @@ src/police_reports/   Python package
   docs.py               generated documentation
   release.py            data releases on GitHub (pack, publish, download)
   notebooks/            cells of the example notebooks (text in en / hy / ru, shared code)
+  posters/              figures, copy (hy / ru / en) and designs of the posters
 sql/                  schema.sql (tables + comments), views.sql, qc.sql (quality checks)
 data/catalog/         list of reports and download log (in git)
 data/raw/, data/*.duckdb  raw pages and database (not in git; published as release assets)
 docs/                 documentation in en / hy / ru
 notebooks/            example notebooks in en / hy / ru (generated, stored with their results)
+posters/              infographic posters in hy / ru / en (generated: PNG, source pages, figures)
 tests/                tests (pytest)
 ```
 

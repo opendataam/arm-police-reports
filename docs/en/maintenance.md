@@ -33,7 +33,7 @@ Only missing pages are downloaded; `fetch --force` downloads everything again. `
 from the raw pages (about 20 seconds) into `data/police_reports.building.duckdb` and replaces the database only when
 it has finished.
 
-Commands of the CLI (`python -m police_reports <command>`): `catalog`, `fetch`, `build`, `docs`, `notebooks`, `all`,
+Commands of the CLI (`python -m police_reports <command>`): `catalog`, `fetch`, `build`, `docs`, `notebooks`, `posters`, `all`,
 `pack`, `release`, `download`.
 
 ## Improving the extraction
@@ -72,6 +72,13 @@ resolve.
 `notebooks/README.md` from `src/police_reports/notebooks/` (one module per notebook: the text of the cells in three
 languages, the code shared by all of them) and runs them against `data/police_reports.duckdb`, so the files in git
 carry their tables and charts. It takes about half a minute; run it after `make build`.
+
+`make posters` regenerates the [posters](../../posters/README.md): the pages `posters/html/<design>-<lang>.html`,
+the PNG files `posters/<design>-<lang>.png` and `posters/README.md`, from `src/police_reports/posters/` and the
+figures stored in `posters/data.json`. It needs Chrome or Chromium (`POLICE_REPORTS_CHROME=<path>` picks the program)
+and access to Google Fonts. `make posters POSTER_FLAGS=--from-db` reads the figures from the database first; the copy
+of the posters quotes figures, so the command stops when one of them no longer matches the data — update `texts.py`
+then. `POSTER_FLAGS=--no-render` writes the pages only.
 
 `make lab` opens the notebooks in JupyterLab for interactive work: `make lab NB=notebooks/ru/02_crime.ipynb` opens
 one notebook, `LAB_FLAGS=--no-browser` passes options to JupyterLab. JupyterLab saves what you run into the `.ipynb`

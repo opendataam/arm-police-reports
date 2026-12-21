@@ -33,7 +33,7 @@ make all INSECURE=1      # полный обход всех страниц сп�
 исходных страниц (около 20 секунд) в `data/police_reports.building.duckdb` и заменяет базу только после успешного
 завершения.
 
-Команды CLI (`python -m police_reports <команда>`): `catalog`, `fetch`, `build`, `docs`, `notebooks`, `all`, `pack`,
+Команды CLI (`python -m police_reports <команда>`): `catalog`, `fetch`, `build`, `docs`, `notebooks`, `posters`, `all`, `pack`,
 `release`, `download`.
 
 ## Улучшение извлечения
@@ -73,6 +73,13 @@ make lint     # ruff
 `notebooks/README.md` из `src/police_reports/notebooks/` (по модулю на тетрадку: текст ячеек на трёх языках, код общий
 для всех) и выполняет их на `data/police_reports.duckdb`, поэтому файлы в git содержат таблицы и графики. Это занимает
 около полминуты; запускайте после `make build`.
+
+`make posters` пересоздаёт [постеры](../../posters/README.md): страницы `posters/html/<design>-<lang>.html`, файлы PNG
+`posters/<design>-<lang>.png` и `posters/README.md` — из `src/police_reports/posters/` и цифр, сохранённых в
+`posters/data.json`. Нужны Chrome или Chromium (`POLICE_REPORTS_CHROME=<путь>` задаёт программу) и доступ к
+Google Fonts. `make posters POSTER_FLAGS=--from-db` сначала читает цифры из базы; тексты постеров ссылаются на цифры,
+поэтому команда останавливается, если одна из них больше не совпадает с данными, — тогда обновите `texts.py`.
+`POSTER_FLAGS=--no-render` записывает только страницы.
 
 `make lab` открывает тетрадки в JupyterLab для интерактивной работы: `make lab NB=notebooks/ru/02_crime.ipynb`
 открывает одну тетрадку, `LAB_FLAGS=--no-browser` передаёт параметры JupyterLab. JupyterLab сохраняет то, что вы
