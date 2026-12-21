@@ -13,8 +13,10 @@ EXTRAS ?= dev
 # What `make lab` opens (a folder or a notebook) and extra JupyterLab options, e.g. LAB_FLAGS=--no-browser
 NB ?= notebooks
 LAB_FLAGS ?=
+# Options of `make posters`: --from-db (read the figures from the database), --no-render (no PNG), --lang ru
+POSTER_FLAGS ?=
 
-.PHONY: help install all catalog update fetch build docs notebooks lab jupyter-ready test lint clean pack release download download-raw
+.PHONY: help install all catalog update fetch build docs notebooks lab jupyter-ready posters test lint clean pack release download download-raw
 
 help:
 	@echo "make install   create $(VENV) and install the package with dev extras (editable); EXTRAS=dev,notebook adds Jupyter"
@@ -26,6 +28,7 @@ help:
 	@echo "make docs      regenerate docs/data_dictionary.md and docs/*/{indicators,coverage}.md"
 	@echo "make lab       open the example notebooks (notebooks/en, hy, ru) in JupyterLab; NB=notebooks/ru/02_crime.ipynb opens one"
 	@echo "make notebooks regenerate the notebooks from src/police_reports/notebooks and run them"
+	@echo "make posters   regenerate the posters (posters/*.png, hy/ru/en) from posters/data.json; POSTER_FLAGS=--from-db reads the database"
 	@echo "make test      run tests"
 	@echo "make lint      run ruff"
 	@echo "make pack      pack release assets into data/release/ (no upload)"
@@ -74,6 +77,10 @@ notebooks: jupyter-ready
 
 lab: jupyter-ready
 	$(PY) -m jupyterlab --LabApp.default_url=/lab/tree/$(NB) $(LAB_FLAGS)
+
+# Needs Chrome or Chromium (POLICE_REPORTS_CHROME=<path>) and access to Google Fonts
+posters:
+	$(RUN) posters $(POSTER_FLAGS)
 
 test:
 	PYTHONPATH=src $(PY) -m pytest -q

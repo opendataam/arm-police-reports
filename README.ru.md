@@ -68,6 +68,12 @@ FROM v_crime_series_monthly WHERE series_code = 'theft' AND measure = 'solved' O
 | ДТП и пострадавшие, сезонность, разыскиваемые и пропавшие без вести | [03_road_traffic](notebooks/ru/03_road_traffic.ipynb) | [03_road_traffic](notebooks/en/03_road_traffic.ipynb) | [03_road_traffic](notebooks/hy/03_road_traffic.ipynb) |
 | Тексты на трёх языках, поиск, два сайта-источника, охват календаря, проверки качества | [04_texts_quality](notebooks/ru/04_texts_quality.ipynb) | [04_texts_quality](notebooks/en/04_texts_quality.ipynb) | [04_texts_quality](notebooks/hy/04_texts_quality.ipynb) |
 
+## Постеры
+
+Постеры с инфографикой о преступлениях, раскрытых полицией: три варианта оформления на армянском, русском и
+английском (A3, PNG) — [постеры](posters/README.md). Они генерируются из `src/police_reports/posters/` командой
+`make posters`.
+
 ## Структура репозитория
 
 ```
@@ -82,11 +88,13 @@ src/police_reports/   пакет Python
   docs.py               генерируемая документация
   release.py            релизы данных на GitHub (pack, publish, download)
   notebooks/            ячейки тетрадок с примерами (текст на en / hy / ru, общий код)
+  posters/              цифры, тексты (hy / ru / en) и оформление постеров
 sql/                  schema.sql (таблицы и комментарии), views.sql, qc.sql (проверки качества)
 data/catalog/         список сводок и журнал загрузки (в git)
 data/raw/, data/*.duckdb  исходные страницы и база (не в git; публикуются как файлы релиза)
 docs/                 документация на en / hy / ru
 notebooks/            тетрадки с примерами на en / hy / ru (генерируются, хранятся с результатами)
+posters/              постеры с инфографикой на hy / ru / en (генерируются: PNG, исходные страницы, цифры)
 tests/                тесты (pytest)
 ```
 

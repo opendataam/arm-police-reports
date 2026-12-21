@@ -35,6 +35,12 @@ def main(argv: list[str] | None = None) -> int:
     n.add_argument("--no-execute", action="store_true", help="write the notebooks without running them (no outputs)")
     n.add_argument("--lang", action="append", help="en, hy, ru (default: all)")
 
+    o = sub.add_parser("posters", help="regenerate posters/html/*.html and posters/*.png from posters/data.json")
+    o.add_argument("--from-db", action="store_true", help="read the figures from the database into posters/data.json first")
+    o.add_argument("--db", help="database for --from-db (default data/police_reports.duckdb)")
+    o.add_argument("--no-render", action="store_true", help="write the pages without the PNG files (no Chrome needed)")
+    o.add_argument("--lang", action="append", help="hy, ru, en (default: all)")
+
     a = sub.add_parser("all", help="catalog + fetch + build + docs")
     a.add_argument("--max-pages", type=int)
 
@@ -96,6 +102,11 @@ def main(argv: list[str] | None = None) -> int:
         from . import notebooks
 
         notebooks.write_all(run=not args.no_execute, langs=tuple(args.lang) if args.lang else notebooks.LANGS)
+    if args.cmd == "posters":
+        from . import posters
+
+        posters.write_all(from_db=args.from_db or bool(args.db), db_path=args.db, run=not args.no_render,
+                          langs=tuple(args.lang) if args.lang else posters.LANGS)
     if args.cmd in ("pack", "release", "download"):
         from . import release
 
