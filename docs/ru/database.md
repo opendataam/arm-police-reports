@@ -93,3 +93,7 @@ df = con.sql("SELECT * FROM v_annual_indicator WHERE indicator_group = 'rta'").d
 
 Выгрузка всех таблиц и представлений в Parquet входит в релиз данных (`police_reports-parquet.zip`, см.
 [сопровождение](maintenance.md)).
+
+Больше примеров, с результатами и графиками, — в [тетрадках](../../notebooks/README.md):
+[быстрый старт](../../notebooks/ru/01_quickstart.ipynb), [виды преступлений и длинные ряды](../../notebooks/ru/02_crime.ipynb), [ДТП и розыск лиц](../../notebooks/ru/03_road_traffic.ipynb), [тексты, охват и качество данных](../../notebooks/ru/04_texts_quality.ipynb).
+`make lab` открывает их в JupyterLab.

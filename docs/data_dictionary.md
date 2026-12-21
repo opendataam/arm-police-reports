@@ -162,7 +162,7 @@ What a number counts: registered crimes, solved (detected) crimes of the period,
 
 ## Facts
 
-### `fact_observation` (table, 73,485 rows)
+### `fact_observation` (table, 73,540 rows)
 
 Indicator values extracted from the Armenian report texts: one row per number of a statistical sentence (a number shared by several crime types, "1 case each", gives one row per type). The period columns are copied from report for convenience. Sum value by (report_id, indicator_code) for the report value (v_report_indicator).
 
@@ -445,7 +445,7 @@ Monthly sums of every indicator (reports grouped by the month of period_end), th
 | `name_en` | VARCHAR |  |
 | `name_ru` | VARCHAR |  |
 
-### `v_observation` (view, 73,485 rows)
+### `v_observation` (view, 73,540 rows)
 
 Every observation with its report, period, indicator and crime type names in three languages and the source sentence.
 
@@ -479,7 +479,7 @@ Every observation with its report, period, indicator and crime type names in thr
 | `phrase_hy` | VARCHAR |  |
 | `sentence_hy` | VARCHAR |  |
 
-### `v_report_indicator` (view, 72,668 rows)
+### `v_report_indicator` (view, 72,723 rows)
 
 Value of every indicator in every report (the same type can be mentioned in several sentences of a report: values are summed). is_lower_bound: at least one item was listed without a number (counted as 1).
 

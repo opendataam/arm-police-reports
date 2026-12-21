@@ -27,6 +27,7 @@ make install            # վիրտուալ միջավայր և փաթեթ (uv-ո
 make download           # վերջին հրապարակված բազան, եթե կա տվյալների թողարկում
 # կամ ամբողջը կառուցել աղբյուր կայքից.
 make all INSECURE=1     # catalog, fetch, build, docs (INSECURE. կայքի վկայականի ժամկետն անցել է)
+make lab                # օրինակներով տետրերը JupyterLab-ում (առաջին անգամ Jupyter-ը տեղադրվում է .venv-ում)
 ```
 
 ```sql
@@ -54,6 +55,19 @@ FROM v_crime_series_monthly WHERE series_code = 'theft' AND measure = 'solved' O
 Բոլոր աղյուսակներն ու սյունակները. [տվյալների բառարան](docs/data_dictionary.md) (անգլերեն, ստեղծվում է բազայում
 պահվող մեկնաբանություններից)։
 
+## Օրինակներով տետրեր
+
+Jupyter տետրեր՝ հարցումների, աղյուսակների և գծապատկերների օրինակներով, հայերեն, անգլերեն և ռուսերեն։ Դրանք պահվում
+են արդյունքների հետ միասին, ուստի կարելի է կարդալ հենց GitHub-ում. `make lab` հրամանը բացում է դրանք JupyterLab-ում՝
+ինտերակտիվ աշխատանքի համար ([տետրերի ցանկը](notebooks/README.md))։
+
+| | Հայերեն | English | Русский |
+|---|---|---|---|
+| Բազան՝ աղյուսակներ, դիտումներ, ցուցանիշներ, շարքեր, արտահանում | [01_quickstart](notebooks/hy/01_quickstart.ipynb) | [01_quickstart](notebooks/en/01_quickstart.ipynb) | [01_quickstart](notebooks/ru/01_quickstart.ipynb) |
+| Հանցագործությունների տեսակներ և խմբեր, երկար շարքեր, ձևակերպումներ, չափումներ | [02_crime](notebooks/hy/02_crime.ipynb) | [02_crime](notebooks/en/02_crime.ipynb) | [02_crime](notebooks/ru/02_crime.ipynb) |
+| ՃՏՊ-ներ և տուժածներ, սեզոնայնություն, հետախուզվողներ և անհետ կորածներ | [03_road_traffic](notebooks/hy/03_road_traffic.ipynb) | [03_road_traffic](notebooks/en/03_road_traffic.ipynb) | [03_road_traffic](notebooks/ru/03_road_traffic.ipynb) |
+| Տեքստեր երեք լեզվով, որոնում, օրացույցի ընդգրկում, որակի ստուգումներ | [04_texts_quality](notebooks/hy/04_texts_quality.ipynb) | [04_texts_quality](notebooks/en/04_texts_quality.ipynb) | [04_texts_quality](notebooks/ru/04_texts_quality.ipynb) |
+
 ## Պահոցի կառուցվածքը
 
 ```
@@ -66,10 +80,12 @@ src/police_reports/   Python փաթեթ
   build.py              DuckDB բազա
   docs.py               ավտոմատ ստեղծվող փաստաթղթեր
   release.py            տվյալների թողարկումներ GitHub-ում (pack, publish, download)
+  notebooks/            օրինակներով տետրերի բջիջները (տեքստը՝ en / hy / ru, ընդհանուր կոդ)
 sql/                  schema.sql (աղյուսակներ և մեկնաբանություններ), views.sql, qc.sql (որակի ստուգումներ)
 data/catalog/         ամփոփագրերի ցանկ և ներբեռնման մատյան (git-ում)
 data/raw/, data/*.duckdb  սկզբնական էջեր և բազա (git-ում չեն, հրապարակվում են որպես թողարկման ֆայլեր)
 docs/                 փաստաթղթեր en / hy / ru
+notebooks/            օրինակներով տետրեր en / hy / ru (ստեղծվում են ավտոմատ, պահվում են արդյունքներով)
 tests/                թեստեր (pytest)
 ```
 
