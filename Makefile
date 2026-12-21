@@ -13,7 +13,8 @@ EXTRAS ?= dev
 # What `make lab` opens (a folder or a notebook) and extra JupyterLab options, e.g. LAB_FLAGS=--no-browser
 NB ?= notebooks
 LAB_FLAGS ?=
-# Options of `make posters`: --from-db (read the figures from the database), --no-render (no PNG), --lang ru
+# Options of `make posters`: --from-db (read the figures from the database), --no-render (no PNG), --lang ru,
+# --print (also posters/print/: PDF of A3, PDF with a bleed, PNG at 300 dpi)
 POSTER_FLAGS ?=
 
 .PHONY: help install all catalog update fetch build docs notebooks lab jupyter-ready posters test lint clean pack release download download-raw

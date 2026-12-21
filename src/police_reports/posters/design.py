@@ -14,6 +14,7 @@ from .figures import Figures
 from .texts import MONTHS, NAMES, T
 
 W, H, PAD = 1123, 1587, 64
+PX_PER_MM = 96 / 25.4               # CSS pixels in a millimetre: the frame is 297.1 x 419.9 mm, A3
 CW = W - 2 * PAD
 YEARS = list(range(2013, 2027))     # the summaries run from June 2013 to July 2026
 LANGS = ('hy', 'ru', 'en')
@@ -487,26 +488,25 @@ def stripes(f: Figures, lang: str) -> str:
 
 
 # ---------------------------------------------------------------------------------------------- pages
-# design -> (body, fonts, colour of links, colour of links under the pointer)
+# design -> (body, fonts, colour of links, colour of links under the pointer, ground)
 BODIES = {
-    'rise': (rise, FONTS_SANS, CA['acc'], '#FFC88F'),
-    'types': (types, FONTS_BOTH, CB['fg'], CB['red']),
-    'stripes': (stripes, FONTS_SANS, CC['fg'], CC['mut']),
+    'rise': (rise, FONTS_SANS, CA['acc'], '#FFC88F', CA['bg']),
+    'types': (types, FONTS_BOTH, CB['fg'], CB['red'], CB['bg']),
+    'stripes': (stripes, FONTS_SANS, CC['fg'], CC['mut'], CC['bg']),
 }
 
 
-def page(f: Figures, design: str, lang: str) -> str:
-    """One poster as a standalone HTML page."""
-    body, fonts, link, link_hover = BODIES[design]
+def _document(f: Figures, design: str, lang: str, head: str, css: str) -> str:
+    body, fonts, link, link_hover, _ = BODIES[design]
     t = T[lang]
     return f'''<!doctype html>
 <html lang="{lang}">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8">{head}
 <title>{esc(t['title'])} {esc(t['period'])}</title>
 <link href="{fonts}" rel="stylesheet">
 <style>
-body{{margin:0}}
+{css}
 a{{color:{link}}}a:hover{{color:{link_hover}}}
 </style>
 </head>
@@ -515,3 +515,28 @@ a{{color:{link}}}a:hover{{color:{link_hover}}}
 </body>
 </html>
 '''
+
+
+def page(f: Figures, design: str, lang: str) -> str:
+    """One poster as a standalone HTML page."""
+    return _document(f, design, lang, '', 'body{margin:0}')
+
+
+def sheet(bleed: float = 0) -> tuple[float, float]:
+    """Size in CSS pixels of the sheet to print: the frame plus ``bleed`` mm on every side."""
+    return round(W + 2 * bleed * PX_PER_MM, 2), round(H + 2 * bleed * PX_PER_MM, 2)
+
+
+def print_page(f: Figures, design: str, lang: str, bleed: float = 0, base: str = '') -> str:
+    """The poster as a page to print: the frame (A3) plus ``bleed`` mm of the ground on every side.
+
+    The sheet is sized in pixels of the frame, not in millimetres: Chrome rounds the sheet of the PDF, and a sheet
+    declared as 297 x 420 mm comes out taller than the page it lays out, with a white line along the bottom edge. The
+    ground of the poster fills the whole sheet. ``base`` is the address the page resolves its relative links against
+    (the logo), for a page saved outside ``posters/html/``.
+    """
+    width, height = sheet(bleed)
+    css = (f'@page{{size:{width:g}px {height:g}px;margin:0}}\n'
+           f'html{{background:{BODIES[design][4]};-webkit-print-color-adjust:exact;print-color-adjust:exact}}\n'
+           f'body{{margin:0;padding:{bleed * PX_PER_MM:.2f}px}}')
+    return _document(f, design, lang, f'\n<base href="{esc(base)}">' if base else '', css)

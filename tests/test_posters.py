@@ -3,6 +3,7 @@
 import json
 import re
 import struct
+import zlib
 from pathlib import Path
 
 import pytest
@@ -93,3 +94,60 @@ def test_the_figures_match_the_database(f):
     if last != f.raw["last_published"]:
         pytest.skip("the database has newer summaries than the posters")
     assert json.loads(posters.dump(figures.collect(config.DUCKDB_PATH))) == f.raw
+
+
+def body_of(page):
+    return page[page.index("<body>"):]
+
+
+def test_the_pages_to_print(f):
+    """A3 with and without the bleed: the sheet is the frame plus the bleed, filled with the ground of the poster."""
+    assert design.sheet() == (design.W, design.H)
+    width, height = design.sheet(posters.BLEED_MM)
+    assert round((width - design.W) / design.PX_PER_MM, 1) == round((height - design.H) / design.PX_PER_MM, 1) == 2 * posters.BLEED_MM
+    for name, lang in EVERY:
+        ground = design.BODIES[name][4]
+        plain, bleed = design.print_page(f, name, lang), design.print_page(f, name, lang, posters.BLEED_MM, "file:///posters/html/")
+        assert f"@page{{size:{design.W}px {design.H}px;margin:0}}" in plain and "body{margin:0;padding:0.00px}" in plain
+        assert f"@page{{size:{width:g}px {height:g}px;margin:0}}" in bleed and "body{margin:0;padding:11.34px}" in bleed
+        assert '<base href="file:///posters/html/">' in bleed and "<base" not in plain
+        for page in (plain, bleed):
+            assert f"html{{background:{ground};" in page and f"background: {ground};" in page
+            assert body_of(page) == body_of(posters.page(f, name, lang))
+
+
+def test_the_resolution_is_recorded_in_a_png(tmp_path):
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 0, 0, 0, 0))
+           + chunk(b"IDAT", zlib.compress(b"\x00\x00")) + chunk(b"IEND", b""))
+    path = tmp_path / "pixel.png"
+    path.write_bytes(png)
+    for dpi in (72, posters.PRINT_DPI):         # the second call replaces the value of the first
+        posters.set_png_dpi(path, dpi)
+    data = path.read_bytes()
+    assert data[:33] == png[:33] and data[33 + 21:] == png[33:]
+    assert data[33:41] == struct.pack(">I", 9) + b"pHYs"
+    assert struct.unpack(">IIB", data[41:50]) == (11811, 11811, 1)       # 300 dpi in pixels per metre
+    assert struct.unpack(">I", data[50:54])[0] == zlib.crc32(data[37:50])
+
+
+def test_the_sheet_of_a_pdf(tmp_path):
+    path = tmp_path / "poster.pdf"
+    path.write_bytes(b"%PDF-1.4\n1 0 obj <</Type /Pages /Kids [2 0 R] /Count 1>> endobj\n"
+                     b"2 0 obj <</Type /Page /Parent 1 0 R /MediaBox [0 0 841.91998 1189.91992]>> endobj\n")
+    assert posters.pdf_sheet(path) == (1, (841.91998, 1189.91992))
+
+
+def test_the_files_to_print():
+    for name, lang in EVERY:
+        for kind, bleed in (("pdf", 0), ("bleed", posters.BLEED_MM)):
+            path = posters.print_path(name, lang, kind)
+            assert path.exists(), f"{path.relative_to(ROOT)} is missing (run `make posters POSTER_FLAGS=--print`)"
+            n_pages, sheet = posters.pdf_sheet(path)
+            assert n_pages == 1, path.name
+            assert all(0 <= side * 0.75 - got < 1 for side, got in zip(design.sheet(bleed), sheet)), (path.name, sheet)
+        head = posters.print_path(name, lang, "png").read_bytes()[:24]
+        size = struct.unpack(">II", head[16:24])
+        assert all(abs(got - side * posters.PRINT_DPI / 96) <= 1 for got, side in zip(size, (design.W, design.H))), size

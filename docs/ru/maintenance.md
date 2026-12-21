@@ -79,7 +79,9 @@ make lint     # ruff
 `posters/data.json`. Нужны Chrome или Chromium (`POLICE_REPORTS_CHROME=<путь>` задаёт программу) и доступ к
 Google Fonts. `make posters POSTER_FLAGS=--from-db` сначала читает цифры из базы; тексты постеров ссылаются на цифры,
 поэтому команда останавливается, если одна из них больше не совпадает с данными, — тогда обновите `texts.py`.
-`POSTER_FLAGS=--no-render` записывает только страницы.
+`POSTER_FLAGS=--no-render` записывает только страницы. `POSTER_FLAGS=--print` дополнительно записывает файлы для
+печати в `posters/print/`: векторный PDF формата A3, PDF с вылетами 3 мм с каждой стороны (`-bleed.pdf`, для
+типографии, которая обрезает лист) и PNG 300 dpi.
 
 `make lab` открывает тетрадки в JupyterLab для интерактивной работы: `make lab NB=notebooks/ru/02_crime.ipynb`
 открывает одну тетрадку, `LAB_FLAGS=--no-browser` передаёт параметры JupyterLab. JupyterLab сохраняет то, что вы

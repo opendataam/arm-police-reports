@@ -39,6 +39,8 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--from-db", action="store_true", help="read the figures from the database into posters/data.json first")
     o.add_argument("--db", help="database for --from-db (default data/police_reports.duckdb)")
     o.add_argument("--no-render", action="store_true", help="write the pages without the PNG files (no Chrome needed)")
+    o.add_argument("--print", dest="print_files", action="store_true",
+                   help="also write posters/print/: PDF of A3 (vector), PDF with a 3 mm bleed, PNG at 300 dpi")
     o.add_argument("--lang", action="append", help="hy, ru, en (default: all)")
 
     a = sub.add_parser("all", help="catalog + fetch + build + docs")
@@ -106,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
         from . import posters
 
         posters.write_all(from_db=args.from_db or bool(args.db), db_path=args.db, run=not args.no_render,
-                          langs=tuple(args.lang) if args.lang else posters.LANGS)
+                          langs=tuple(args.lang) if args.lang else posters.LANGS, print_files=args.print_files)
     if args.cmd in ("pack", "release", "download"):
         from . import release
 
