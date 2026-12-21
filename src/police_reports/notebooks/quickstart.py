@@ -11,24 +11,24 @@ NOTEBOOK = Notebook(
     },
     intro=md(
         en="""
-        The daily operational summaries of the Police of Armenia (old.police.am, June 2013 – April 2026) are collected
-        in one DuckDB file. This notebook connects to it and shows what is inside: tables and views with their
-        descriptions, the key figures of every summary, indicators with names in three languages, annual and monthly
-        series, and export to files.
+        The daily operational summaries of the Police of Armenia (old.police.am and police.mia.gov.am, June 2013 –
+        July 2026) are collected in one DuckDB file. This notebook connects to it and shows what is inside: tables and
+        views with their descriptions, the key figures of every summary, indicators with names in three languages,
+        annual and monthly series, and export to files.
 
         The figures are operational data from press summaries, not official crime statistics.
         """,
         hy="""
-        ՀՀ ոստիկանության օպերատիվ իրավիճակի օրական ամփոփագրերը (old.police.am, 2013 թ. հունիս – 2026 թ. ապրիլ)
-        հավաքված են մեկ DuckDB ֆայլում։ Այս տետրը միանում է բազային և ցույց տալիս դրա բովանդակությունը՝
+        ՀՀ ոստիկանության օպերատիվ իրավիճակի օրական ամփոփագրերը (old.police.am և police.mia.gov.am, 2013 թ. հունիս –
+        2026 թ. հուլիս) հավաքված են մեկ DuckDB ֆայլում։ Այս տետրը միանում է բազային և ցույց տալիս դրա բովանդակությունը՝
         աղյուսակներն ու դիտումներն իրենց նկարագրություններով, յուրաքանչյուր ամփոփագրի հիմնական թվերը, ցուցանիշները՝
         երեք լեզվով անվանումներով, տարեկան և ամսական շարքերը, ինչպես նաև արտահանումը ֆայլերի մեջ։
 
         Թվերը մամուլի ամփոփագրերի օպերատիվ տվյալներ են, ոչ թե հանցավորության պաշտոնական վիճակագրություն։
         """,
         ru="""
-        Ежедневные сводки оперативной обстановки Полиции Армении (old.police.am, июнь 2013 – апрель 2026) собраны в
-        один файл DuckDB. Эта тетрадка подключается к базе и показывает, что в ней есть: таблицы и представления с
+        Ежедневные сводки оперативной обстановки Полиции Армении (old.police.am и police.mia.gov.am, июнь 2013 –
+        июль 2026) собраны в один файл DuckDB. Эта тетрадка подключается к базе и показывает, что в ней есть: таблицы и представления с
         описаниями, ключевые числа каждой сводки, показатели с названиями на трёх языках, годовые и месячные ряды,
         экспорт в файлы.
 
@@ -249,7 +249,7 @@ NOTEBOOK = Notebook(
             ## Annual series
 
             `v_annual_indicator` sums every indicator by the year of `period_end` and gives `days_covered`, the
-            number of days covered by the summaries of that year. The summaries start in June 2013 and stop in April
+            number of days covered by the summaries of that year. The summaries start in June 2013 and stop in July
             2026, and some days are missing in between, so compare years by `value_per_day`, not by `value`.
             """,
             hy="""
@@ -257,14 +257,14 @@ NOTEBOOK = Notebook(
 
             `v_annual_indicator` դիտումը գումարում է յուրաքանչյուր ցուցանիշն ըստ `period_end`-ի տարվա և տալիս
             `days_covered`՝ տվյալ տարվա ամփոփագրերով ընդգրկված օրերի թիվը։ Ամփոփագրերը սկսվում են 2013 թ. հունիսից և
-            ավարտվում 2026 թ. ապրիլին, իսկ միջանկյալ որոշ օրեր բացակայում են, ուստի տարիները համեմատեք
+            ավարտվում 2026 թ. հուլիսին, իսկ միջանկյալ որոշ օրեր բացակայում են, ուստի տարիները համեմատեք
             `value_per_day`-ով, ոչ թե `value`-ով։
             """,
             ru="""
             ## Годовые ряды
 
             `v_annual_indicator` суммирует каждый показатель по году `period_end` и даёт `days_covered` — число дней,
-            покрытых сводками этого года. Сводки начинаются в июне 2013 и заканчиваются в апреле 2026, а часть дней
+            покрытых сводками этого года. Сводки начинаются в июне 2013 и заканчиваются в июле 2026, а часть дней
             между ними пропущена, поэтому сравнивайте годы по `value_per_day`, а не по `value`.
             """,
         ),

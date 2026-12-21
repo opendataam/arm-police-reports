@@ -127,3 +127,10 @@ INSERT INTO qc_summary
 SELECT 'translations', 'INFO', sum(with_ru) + sum(with_en),
        'translated pages: ' || sum(with_ru) || ' Russian, ' || sum(with_en) || ' English (see qc_languages)'
 FROM qc_languages;
+
+-- 7. Second publications (the new site repeats part of the old one; double publications)
+INSERT INTO qc_summary
+SELECT 'copies', CASE WHEN count(*) FILTER (WHERE NOT same_values) = 0 THEN 'OK' ELSE 'INFO' END, count(*) FILTER (WHERE NOT same_values),
+       'second publications of a report whose text gives other values than the report, of ' || count(*)
+       || ' second publications that are not loaded twice (see report_copy)'
+FROM report_copy;

@@ -12,7 +12,7 @@ NOTEBOOK = Notebook(
     intro=md(
         en="""
         Every daily summary ends with the road traffic accidents registered in the period and the persons killed and
-        injured in them: the longest and most uniform series of the database (June 2013 – April 2026). Since 2018 the
+        injured in them: the longest and most uniform series of the database (June 2013 – July 2026). Since 2018 the
         summaries also give the wanted persons found, those who surrendered voluntarily and the missing persons found.
 
         The examples use `v_daily_summary`, one row per summary. A summary covers `period_days` days, so sums are
@@ -21,7 +21,7 @@ NOTEBOOK = Notebook(
         hy="""
         Յուրաքանչյուր օրական ամփոփագիր ավարտվում է ժամանակահատվածում արձանագրված ճանապարհատրանսպորտային
         պատահարներով (ՃՏՊ) և դրանցում զոհվածների ու վիրավորների թվով. սա բազայի ամենաերկար և ամենամիատեսակ շարքն է
-        (2013 թ. հունիս – 2026 թ. ապրիլ)։ 2018 թ.-ից ամփոփագրերում նշվում են նաև հայտնաբերված հետախուզվողները,
+        (2013 թ. հունիս – 2026 թ. հուլիս)։ 2018 թ.-ից ամփոփագրերում նշվում են նաև հայտնաբերված հետախուզվողները,
         կամավոր ներկայացածները և հայտնաբերված անհետ կորածները։
 
         Օրինակներում օգտագործվում է `v_daily_summary` դիտումը՝ մեկ տող յուրաքանչյուր ամփոփագրի համար։ Ամփոփագիրն
@@ -30,7 +30,7 @@ NOTEBOOK = Notebook(
         """,
         ru="""
         Каждая ежедневная сводка заканчивается дорожно-транспортными происшествиями, зарегистрированными за период, и
-        числом погибших и раненых в них: это самый длинный и однородный ряд базы (июнь 2013 – апрель 2026). С 2018 года
+        числом погибших и раненых в них: это самый длинный и однородный ряд базы (июнь 2013 – июль 2026). С 2018 года
         сводки сообщают также о найденных разыскиваемых, о явившихся добровольно и о найденных пропавших без вести.
 
         В примерах используется `v_daily_summary` — одна строка на сводку. Сводка охватывает `period_days` дней,

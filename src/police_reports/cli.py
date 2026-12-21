@@ -12,13 +12,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("-v", "--verbose", action="store_true")
     p.add_argument("--insecure", action="store_true",
                    help="do not verify the TLS certificate of old.police.am (expired since 2026-08-17)")
+    p.add_argument("--source", choices=("all", "old", "mia"), default="all",
+                   help="site to collect from: old (old.police.am, 2013 - April 2026), mia (police.mia.gov.am, "
+                        "February 2026 -) or all (default); applies to catalog, fetch and all")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    c = sub.add_parser("catalog", help="crawl the report list (all languages) -> data/catalog/reports.json")
+    c = sub.add_parser("catalog", help="find the reports (all languages) -> data/catalog/reports.json, mia_reports.json")
     c.add_argument("--lang", action="append", help="hy, ru, en (default: all)")
     c.add_argument("--max-pages", type=int, help="read only the first N list pages and merge (update mode)")
 
-    f = sub.add_parser("fetch", help="download the report pages listed in the catalog")
+    f = sub.add_parser("fetch", help="download the reports listed in the catalogs")
     f.add_argument("--lang", action="append")
     f.add_argument("--force", action="store_true", help="re-download existing pages")
     f.add_argument("--workers", type=int, default=1, help="parallel downloads (default 1)")
@@ -50,24 +53,37 @@ def main(argv: list[str] | None = None) -> int:
         stream=sys.stderr,
     )
 
-    client = None
+    old_site, new_site = args.source in ("all", "old"), args.source in ("all", "mia")
+    langs = tuple(args.lang) if getattr(args, "lang", None) else None
+    client = mia_client = None
     if args.cmd in ("catalog", "fetch", "all"):
-        from .http import Client
+        if old_site:
+            from .http import Client
 
-        client = Client(verify=False if args.insecure else None)
+            client = Client(verify=False if args.insecure else None)
+        if new_site:
+            from . import mia
+
+            mia_client = mia.client()   # --insecure never applies to the new site
 
     if args.cmd in ("catalog", "all"):
-        from . import catalog
+        kw = {"max_pages": args.max_pages}
+        if langs:
+            kw["langs"] = langs
+        if old_site:
+            from . import catalog
 
-        kw = {"max_pages": args.max_pages, "client": client}
-        if getattr(args, "lang", None):
-            kw["langs"] = tuple(args.lang)
-        catalog.crawl(**kw)
+            catalog.crawl(client=client, **kw)
+        if new_site:
+            mia.crawl(cl=mia_client, **kw)
     if args.cmd in ("fetch", "all"):
-        from . import fetch
+        force = getattr(args, "force", False)
+        if old_site:
+            from . import fetch
 
-        fetch.download(force=getattr(args, "force", False), langs=tuple(args.lang) if getattr(args, "lang", None) else None,
-                       client=client, workers=getattr(args, "workers", 1))
+            fetch.download(force=force, langs=langs, client=client, workers=getattr(args, "workers", 1))
+        if new_site:
+            mia.download(force=force, langs=langs, cl=mia_client)
     if args.cmd in ("build", "all"):
         from . import build
 

@@ -10,7 +10,7 @@ so every data collection is published as a GitHub release of the repository:
   ===============================  ============================================
   ``police_reports.duckdb.xz``      the DuckDB database
   ``police_reports-parquet.zip``    every table and view as Parquet + data dictionary
-  ``police_reports-raw.tar.xz``     ``raw/`` (list and report pages) and ``catalog/``
+  ``police_reports-raw.tar.xz``     ``raw/`` (list and report pages, both sites) and ``catalog/``
   ``SHA256SUMS``                   checksums of the assets
   ===============================  ============================================
 
@@ -122,7 +122,8 @@ def _notes(con, tag: str, date: str, commit: str, out: Path) -> Path:
     assets = "\n".join(f"| `{n}` | {(out / n).stat().st_size / 1e6:.1f} MB |" for n in ASSETS.values())
     url = f"https://github.com/{repo()}"
     text = f"""Snapshot of the daily operational summaries of the Police of Armenia (old.police.am, section
-"Statistical data"), collected on {date}. The database was built with the code of commit
+"Statistical data", 2013 - April 2026; police.mia.gov.am, news section, February 2026 -), collected on {date}.
+The database was built with the code of commit
 [`{commit[:7]}`]({url}/commit/{commit}).
 
 ## Files
@@ -133,7 +134,7 @@ def _notes(con, tag: str, date: str, commit: str, out: Path) -> Path:
 
 * `police_reports.duckdb.xz` — DuckDB database (description: [database.md]({url}/blob/{commit}/docs/en/database.md));
 * `police_reports-parquet.zip` — all tables and views as Parquet + data dictionary;
-* `police_reports-raw.tar.xz` — raw data: list and report pages (`raw/`) and manifests (`catalog/`);
+* `police_reports-raw.tar.xz` — raw data: list and report pages of both sites (`raw/`) and manifests (`catalog/`);
 * `SHA256SUMS` — checksums.
 
 ## Usage
@@ -165,6 +166,25 @@ Details: [data_quality.md]({url}/blob/{commit}/docs/en/data_quality.md).
     return path
 
 
+def _portable(info: tarfile.TarInfo) -> tarfile.TarInfo:
+    """Archive member without the owner of the file on the machine that packed it."""
+    info.uid = info.gid = 0
+    info.uname = info.gname = ""
+    return info
+
+
+def pack_raw(dst: Path) -> None:
+    """``raw/`` and ``catalog/`` as one tar.xz.
+
+    Symbolic links are followed, so a data directory that is a link (to another
+    checkout, to another disk) is packed with its files; ``download`` accepts
+    only files and directories.
+    """
+    with tarfile.open(dst, "w:xz", preset=6, dereference=True) as t:
+        t.add(config.RAW_DIR, arcname="raw", filter=_portable)
+        t.add(config.CATALOG_DIR, arcname="catalog", filter=_portable)
+
+
 def pack(tag: str | None = None) -> Path:
     """Pack the database, Parquet export and raw data into data/release/<tag>/."""
     if not config.DUCKDB_PATH.exists():
@@ -185,9 +205,7 @@ def pack(tag: str | None = None) -> Path:
     _export_parquet(con, out)
 
     raw_xz = out / ASSETS["raw"]
-    with tarfile.open(raw_xz, "w:xz", preset=6) as t:
-        t.add(config.RAW_DIR, arcname="raw")
-        t.add(config.CATALOG_DIR, arcname="catalog")
+    pack_raw(raw_xz)
     log.info("raw data -> %s", raw_xz)
 
     (out / SUMS).write_text("".join(f"{sha256(out / n)}  {n}\n" for n in ASSETS.values()), encoding="utf-8")

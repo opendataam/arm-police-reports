@@ -73,3 +73,22 @@ def test_views_work(con):
     for v in ("v_observation", "v_report_indicator", "v_daily_summary", "v_monthly_indicator", "v_annual_indicator",
               "v_crime_series", "v_crime_series_monthly", "v_coverage_month", "v_coverage_calendar", "v_report_languages"):
         assert one(con, f"SELECT count(*) FROM {v}")[0] > 0, v
+
+
+def test_sources(con):
+    rows = dict(con.execute("SELECT source, count(*) FROM report GROUP BY source").fetchall())
+    assert set(rows) <= {config.SOURCE_OLD, config.SOURCE_MIA} and rows[config.SOURCE_OLD] >= 3111
+    # every page lives on the site of its report
+    assert one(con, "SELECT count(*) FROM report_page p JOIN report r USING (report_id) WHERE NOT contains(p.url, r.source)")[0] == 0
+
+
+def test_new_site_adds_no_period_twice(con):
+    """A summary of the new site is loaded only if no other report has its reporting period."""
+    assert one(con, f"""
+        SELECT count(*) FROM report a JOIN report b
+          ON a.period_start = b.period_start AND a.period_end = b.period_end AND a.report_id <> b.report_id
+        WHERE a.source = '{config.SOURCE_MIA}' AND a.report_type = 'daily_summary' AND b.report_type = 'daily_summary'""")[0] == 0
+    assert one(con, "SELECT count(*) FROM report_copy c ANTI JOIN report r USING (report_id)")[0] == 0
+    assert one(con, """
+        SELECT count(*) FROM report_copy c JOIN report_page p ON p.report_id = c.report_id AND p.lang = 'hy'
+        WHERE c.url = p.url""")[0] == 0

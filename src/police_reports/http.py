@@ -31,15 +31,22 @@ class Client:
             log.warning("TLS certificate verification is OFF for %s (see docs/en/sources.md)", config.BASE_URL)
         self._last = 0.0
 
-    def get(self, url: str) -> requests.Response:
+    def get(self, url: str, params: dict | None = None) -> requests.Response:
         """GET with retries on network errors and 5xx; raises ``NotFound`` on 404."""
+        return self._request("GET", url, params=params)
+
+    def post_json(self, url: str, body: dict, params: dict | None = None) -> requests.Response:
+        """POST of a JSON body, with the same retries (the JSON API of police.mia.gov.am)."""
+        return self._request("POST", url, params=params, json=body)
+
+    def _request(self, method: str, url: str, **kwargs) -> requests.Response:
         last_exc: Exception | None = None
         for attempt in range(1, config.HTTP_RETRIES + 1):
             wait = self.delay - (time.monotonic() - self._last)
             if wait > 0:
                 time.sleep(wait)
             try:
-                r = self.session.get(url, timeout=config.HTTP_TIMEOUT, verify=self.verify)
+                r = self.session.request(method, url, timeout=config.HTTP_TIMEOUT, verify=self.verify, **kwargs)
                 self._last = time.monotonic()
                 if r.status_code == 404:
                     raise NotFound(url)
@@ -50,9 +57,12 @@ class Client:
             except requests.exceptions.SSLError:
                 raise  # retrying does not help; see config.TLS_VERIFY
             except requests.RequestException as exc:  # network error or 5xx
+                code = exc.response.status_code if isinstance(exc, requests.HTTPError) and exc.response is not None else 0
+                if 400 <= code < 500 and code not in (408, 429):
+                    raise  # a refused request does not get better with retries
                 last_exc = exc
                 self._last = time.monotonic()
                 backoff = 5 * attempt
-                log.warning("GET %s failed (%s), retry %d in %ds", url, exc, attempt, backoff)
+                log.warning("%s %s failed (%s), retry %d in %ds", method, url, exc, attempt, backoff)
                 time.sleep(backoff)
-        raise RuntimeError(f"GET {url} failed after {config.HTTP_RETRIES} attempts") from last_exc
+        raise RuntimeError(f"{method} {url} failed after {config.HTTP_RETRIES} attempts") from last_exc

@@ -62,6 +62,13 @@ def _text_with_breaks(el) -> str:
     return (el.text or "") + "".join(parts)
 
 
+def html_to_text(fragment: str) -> str:
+    """Plain text of an HTML fragment, one paragraph per line (same rules as for the report body)."""
+    if not fragment or not fragment.strip():
+        return ""
+    return normalize(_text_with_breaks(lxml_html.fromstring(f"<div>{fragment}</div>")))
+
+
 def parse_report_page(html: str | bytes) -> ReportPage:
     doc = lxml_html.fromstring(html)
     box = doc.xpath("//div[contains(@class,'news_content')]")
