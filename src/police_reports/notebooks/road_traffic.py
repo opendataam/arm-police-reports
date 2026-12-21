@@ -83,6 +83,55 @@ NOTEBOOK = Notebook(
         '''),
         md(
             en="""
+            ## The same part of every year
+
+            The latest year is incomplete. To compare it with the others, take the same part of every year: the
+            summaries from 1 January to the calendar day of the last summary. 2013 starts in June and is left out.
+            """,
+            hy="""
+            ## Յուրաքանչյուր տարվա նույն հատվածը
+
+            Վերջին տարին լրիվ չէ։ Այն մյուսների հետ համեմատելու համար վերցրեք յուրաքանչյուր տարվա նույն հատվածը՝
+            հունվարի 1-ից մինչև վերջին ամփոփագրի օրացուցային օրն ընկած ամփոփագրերը։ 2013 թվականը սկսվում է հունիսից
+            և դուրս է թողնված։
+            """,
+            ru="""
+            ## Одна и та же часть каждого года
+
+            Последний год неполный. Чтобы сравнить его с остальными, возьмите одну и ту же часть каждого года: сводки
+            с 1 января до календарного дня последней сводки. 2013 год начинается в июне и не включён.
+            """,
+        ),
+        code('''
+            part = q("""
+                WITH last AS (SELECT max(period_end) AS day FROM v_daily_summary)
+                SELECT year(period_end) AS year, count(*) AS summaries, sum(period_days)::INTEGER AS days_covered,
+                       round(sum(rta_accidents) / sum(period_days), 2) AS accidents_per_day,
+                       round(sum(rta_killed) / sum(period_days), 2) AS killed_per_day,
+                       round(sum(rta_injured) / sum(period_days), 2) AS injured_per_day,
+                       any_value(day) AS last_day
+                FROM v_daily_summary, last
+                WHERE rta_accidents IS NOT NULL AND year(period_end) >= 2014
+                  AND strftime(period_end, '%m-%d') <= strftime(day, '%m-%d')
+                GROUP BY ALL ORDER BY year
+            """)
+            last_day = part.pop("last_day")[0]
+
+            fig, ax = plt.subplots()
+            colors = [BLUE if year == part["year"].max() else GRAY for year in part["year"]]
+            bars = ax.bar(part["year"], part["accidents_per_day"], width=0.55, color=colors)
+            ax.bar_label(bars, fmt="{:.1f}", padding=2, color="#666666")
+            ax.set_xticks(part["year"])
+            ax.yaxis.set_visible(False)
+            ax.spines["left"].set_visible(False)
+            ax.grid(False)
+            ax.set_title(f"⟦Road traffic accidents per covered day, 1 {MONTHS[0]} – {last_day.day} {MONTHS[last_day.month - 1]} of every year¦ՃՏՊ-ները մեկ ընդգրկված օրվա հաշվով, յուրաքանչյուր տարվա 1 {MONTHS[0]} – {last_day.day} {MONTHS[last_day.month - 1]}¦ДТП в расчёте на покрытый день, 1 {MONTHS[0]} – {last_day.day} {MONTHS[last_day.month - 1]} каждого года⟧")
+            plt.show()
+
+            part
+        '''),
+        md(
+            en="""
             ## Monthly series with a 12-month window
 
             `v_monthly_indicator` gives the monthly value and the days covered. A window function adds the rate over

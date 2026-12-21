@@ -66,7 +66,7 @@ FROM v_crime_series_monthly WHERE series_code = 'theft' AND measure = 'solved' O
 | База: таблицы, представления, показатели, ряды, экспорт | [01_quickstart](notebooks/ru/01_quickstart.ipynb) | [01_quickstart](notebooks/en/01_quickstart.ipynb) | [01_quickstart](notebooks/hy/01_quickstart.ipynb) |
 | Виды и группы преступлений, длинные ряды, формулировки, меры | [02_crime](notebooks/ru/02_crime.ipynb) | [02_crime](notebooks/en/02_crime.ipynb) | [02_crime](notebooks/hy/02_crime.ipynb) |
 | ДТП и пострадавшие, сезонность, разыскиваемые и пропавшие без вести | [03_road_traffic](notebooks/ru/03_road_traffic.ipynb) | [03_road_traffic](notebooks/en/03_road_traffic.ipynb) | [03_road_traffic](notebooks/hy/03_road_traffic.ipynb) |
-| Тексты на трёх языках, поиск, охват календаря, проверки качества | [04_texts_quality](notebooks/ru/04_texts_quality.ipynb) | [04_texts_quality](notebooks/en/04_texts_quality.ipynb) | [04_texts_quality](notebooks/hy/04_texts_quality.ipynb) |
+| Тексты на трёх языках, поиск, два сайта-источника, охват календаря, проверки качества | [04_texts_quality](notebooks/ru/04_texts_quality.ipynb) | [04_texts_quality](notebooks/en/04_texts_quality.ipynb) | [04_texts_quality](notebooks/hy/04_texts_quality.ipynb) |
 
 ## Структура репозитория
 

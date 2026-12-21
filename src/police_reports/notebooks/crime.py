@@ -106,6 +106,69 @@ NOTEBOOK = Notebook(
         '''),
         md(
             en="""
+            ## The year so far
+
+            The latest year is incomplete. Compare it with the same part of the year before: the summaries from
+            1 January to the calendar day of the last summary, per 100 covered days. Types listed without a number
+            (`is_implicit`) count as one case, and until April 2025 every type had its number, so read the changes of
+            rare types with care.
+            """,
+            hy="""
+            ## Տարվա սկզբից մինչև վերջին ամփոփագիրը
+
+            Վերջին տարին լրիվ չէ։ Համեմատեք այն նախորդ տարվա նույն հատվածի հետ՝ վերցնելով հունվարի 1-ից մինչև վերջին
+            ամփոփագրի օրացուցային օրն ընկած ամփոփագրերը՝ 100 ընդգրկված օրվա հաշվով։ Առանց թվի նշված տեսակները
+            (`is_implicit`) հաշվվում են որպես մեկ դեպք, իսկ մինչև 2025 թ. ապրիլը յուրաքանչյուր տեսակ ուներ իր թիվը,
+            ուստի հազվադեպ տեսակների փոփոխությունները կարդացեք զգուշությամբ։
+            """,
+            ru="""
+            ## Год к текущей дате
+
+            Последний год неполный. Сравнивайте его с той же частью предыдущего года: сводки с 1 января до календарного
+            дня последней сводки, в расчёте на 100 покрытых дней. Виды, названные без числа (`is_implicit`), считаются
+            как один случай, а до апреля 2025 года число было у каждого вида, поэтому изменения редких видов читайте с
+            осторожностью.
+            """,
+        ),
+        code('''
+            so_far = q("""
+                WITH last AS (SELECT max(period_end) AS day FROM v_daily_summary),
+                     days AS (
+                         SELECT year(period_end) AS year, sum(period_days) AS days
+                         FROM v_daily_summary, last
+                         WHERE year(period_end) >= year(day) - 1 AND strftime(period_end, '%m-%d') <= strftime(day, '%m-%d')
+                         GROUP BY ALL),
+                     solved AS (
+                         SELECT year(f.period_end) AS year, f.crime_code, sum(f.value) AS solved
+                         FROM fact_observation f, last
+                         WHERE f.measure = 'solved' AND f.crime_code IS NOT NULL
+                           AND year(f.period_end) >= year(day) - 1 AND strftime(f.period_end, '%m-%d') <= strftime(day, '%m-%d')
+                         GROUP BY ALL)
+                SELECT t.name_@LANG@ AS crime, s.year, round(100.0 * s.solved / d.days, 1) AS per_100_days, last.day AS last_day
+                FROM solved s JOIN days d USING (year) JOIN dim_crime_type t USING (crime_code), last
+                ORDER BY s.crime_code, s.year
+            """)
+            last_day = so_far["last_day"][0]
+            table = so_far.pivot(index="crime", columns="year", values="per_100_days")
+            previous, current = table.columns
+            table["change_pct"] = ((table[current] / table[previous] - 1) * 100).round(0)
+            table = table.sort_values(current, ascending=False, kind="stable").head(10)
+
+            fig, ax = plt.subplots(figsize=(9, 5.4))
+            rows = list(range(len(table)))[::-1]
+            ax.barh([y + 0.19 for y in rows], table[previous], height=0.34, color=GRAY, label=str(previous))
+            ax.barh([y - 0.19 for y in rows], table[current], height=0.34, color=BLUE, label=str(current))
+            ax.set_yticks(rows, [textwrap.shorten(name, 64, placeholder="…") for name in table.index])
+            ax.grid(False)
+            ax.xaxis.grid(True)
+            ax.legend(loc="lower left", bbox_to_anchor=(0, 1), borderaxespad=0.2, ncols=2)
+            ax.set_title(f"⟦Solved cases per 100 covered days, 1 {MONTHS[0]} – {last_day.day} {MONTHS[last_day.month - 1]}¦Բացահայտված դեպքերը 100 ընդգրկված օրվա հաշվով, 1 {MONTHS[0]} – {last_day.day} {MONTHS[last_day.month - 1]}¦Раскрыто случаев на 100 покрытых дней, 1 {MONTHS[0]} – {last_day.day} {MONTHS[last_day.month - 1]}⟧", pad=30)
+            plt.show()
+
+            table
+        '''),
+        md(
+            en="""
             ## Crime groups by year
 
             Types belong to 19 groups (`dim_crime_group`). The breakdown by type is complete from 2018; for 2013–2017
@@ -280,6 +343,64 @@ NOTEBOOK = Notebook(
             plt.show()
 
             series.pivot(index="year", columns="series_code", values="per_day")
+        '''),
+        md(
+            en="""
+            ## When a type first appears
+
+            `dim_indicator` keeps the first and the last date of every indicator and the number of summaries that
+            mention it. Most types come with the detailed lists of 2018–2019; later ones follow the new Criminal Code
+            (July 2022) and new wordings of the summaries. The years come from `generate_series`, so a year without new
+            types stays in the chart.
+            """,
+            hy="""
+            ## Երբ է տեսակն առաջին անգամ հայտնվում
+
+            `dim_indicator` աղյուսակում պահվում են յուրաքանչյուր ցուցանիշի առաջին և վերջին ամսաթվերը և այն
+            ամփոփագրերի թիվը, որոնցում այն հիշատակվում է։ Տեսակների մեծ մասը հայտնվում է 2018–2019 թթ. մանրամասն
+            ցանկերի հետ, իսկ ավելի ուշ հայտնվածները հետևում են նոր Քրեական օրենսգրքին (2022 թ. հուլիս) և
+            ամփոփագրերի նոր ձևակերպումներին։ Տարիները ստացվում են `generate_series`-ով, ուստի առանց նոր տեսակների
+            տարին մնում է գծապատկերում։
+            """,
+            ru="""
+            ## Когда вид появляется впервые
+
+            В `dim_indicator` хранятся первая и последняя даты каждого показателя и число сводок, где он упомянут.
+            Большинство видов приходит с подробными списками 2018–2019 годов; более поздние следуют за новым Уголовным
+            кодексом (июль 2022) и новыми формулировками сводок. Годы берутся из `generate_series`, поэтому год без
+            новых видов остаётся на графике.
+            """,
+        ),
+        code('''
+            first = q("""
+                SELECT y.year, count(i.indicator_code) AS new_types
+                FROM (SELECT unnest(generate_series(2013, (SELECT year(max(period_end)) FROM report))) AS year) y
+                LEFT JOIN dim_indicator i ON year(i.first_date) = y.year AND i.indicator_group = 'crime' AND i.measure = 'solved'
+                GROUP BY ALL ORDER BY y.year
+            """)
+
+            fig, ax = plt.subplots()
+            bars = ax.bar(first["year"], first["new_types"], width=0.5)
+            ax.bar_label(bars, padding=2, color="#666666")
+            ax.set_xticks(first["year"])
+            ax.yaxis.set_visible(False)
+            ax.spines["left"].set_visible(False)
+            ax.grid(False)
+            ax.set_title("⟦Crime types by the year they are first named as solved¦Հանցագործությունների տեսակներն ըստ առաջին հիշատակման տարվա¦Виды преступлений по году, когда они впервые названы раскрытыми⟧")
+            plt.show()
+        '''),
+        md(
+            en="The types first named since the new Criminal Code, by the number of summaries that mention them:",
+            hy="Նոր Քրեական օրենսգրքից հետո առաջին անգամ նշված տեսակները՝ ըստ դրանք հիշատակող ամփոփագրերի թվի.",
+            ru="Виды, впервые названные после нового Уголовного кодекса, по числу сводок, где они упомянуты:",
+        ),
+        code('''
+            q("""
+                SELECT t.name_@LANG@ AS crime, i.first_date, i.last_date, i.n_reports
+                FROM dim_indicator i JOIN dim_crime_type t USING (crime_code)
+                WHERE i.measure = 'solved' AND i.first_date >= DATE '2022-07-01'
+                ORDER BY i.n_reports DESC, i.indicator_code LIMIT 12
+            """)
         '''),
         md(
             en="""
