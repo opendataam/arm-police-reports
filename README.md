@@ -17,9 +17,9 @@ descriptions of indicators in Armenian, English and Russian.
 | | |
 |---|---|
 | Reports | 3,175 in Armenian (2013-06-04 … 2026-07-20), of which 3,164 daily summaries: 3,111 reports from old.police.am and 64 from police.mia.gov.am; 1,787 Russian and 1,781 English translations |
-| Observations | ~75,800 values of 259 indicators (crime types × measure, totals, persons, road traffic accidents) |
-| Crime types | 160 types in 19 groups, with a hierarchy for series that survive changes of wording |
-| Extraction | 98.9 % of the numbers of statistical sentences are turned into observations; the rest is kept for review |
+| Observations | ~76,000 values of 266 indicators (crime types × measure, totals, persons, road traffic accidents) |
+| Crime types | 167 types in 19 groups, with a hierarchy for series that survive changes of wording |
+| Extraction | 99.0 % of the numbers of statistical sentences are turned into observations; the rest is kept for review |
 
 ## Quick start
 

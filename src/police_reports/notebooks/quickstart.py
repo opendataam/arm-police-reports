@@ -175,21 +175,21 @@ NOTEBOOK = Notebook(
             en="""
             ## Indicators
 
-            Everything that has a value is an indicator, `<group>.<item>.<measure>`: 251 crime indicators (crime type ×
+            Everything that has a value is an indicator, `<group>.<item>.<measure>`: 258 crime indicators (crime type ×
             measure) and 8 others. Names and descriptions are stored in Armenian, English and Russian
             (`name_hy`, `name_en`, `name_ru`).
             """,
             hy="""
             ## Ցուցանիշներ
 
-            Այն ամենը, ինչ ունի արժեք, ցուցանիշ է՝ `<խումբ>.<տարր>.<չափում>` կոդով. հանցագործությունների 251 ցուցանիշ
+            Այն ամենը, ինչ ունի արժեք, ցուցանիշ է՝ `<խումբ>.<տարր>.<չափում>` կոդով. հանցագործությունների 258 ցուցանիշ
             (տեսակ × չափում) և 8 այլ ցուցանիշ։ Անվանումները և նկարագրությունները պահվում են հայերեն, անգլերեն և
             ռուսերեն (`name_hy`, `name_en`, `name_ru`)։
             """,
             ru="""
             ## Показатели
 
-            Всё, у чего есть значение, — показатель с кодом `<группа>.<элемент>.<мера>`: 251 показатель преступлений
+            Всё, у чего есть значение, — показатель с кодом `<группа>.<элемент>.<мера>`: 258 показатель преступлений
             (вид × мера) и 8 прочих. Названия и описания хранятся на армянском, английском и русском
             (`name_hy`, `name_en`, `name_ru`).
             """,

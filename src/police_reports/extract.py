@@ -102,7 +102,8 @@ RE_NUMFIRST = re.compile(rf"{NUM}(?P<distr>{DISTR})?\s*դեպք\s*{APOS}\s*")
 
 # markers that decide the measure of the items around them
 RE_SOLVED_BEFORE = re.compile(r"[Բբ]ացահայտ(?:վ)?ել\s+(?:է|են)|[Մմ]ասնավորապես")
-RE_REG_BEFORE = re.compile(r"[Աա]րձանագրվել\s+(?:է|են)|[Գգ]րանցվել\s+(?:է|են)")
+# "Գրանցվել զենք-զինամթերք կամավոր հանձնելու 1 դեպք": the auxiliary verb is sometimes dropped
+RE_REG_BEFORE = re.compile(r"[Աա]րձանագրվել\s+(?:է|են)|[Գգ]րանցվել(?:\s+(?:է|են))?(?![ա-ֆ])")
 RE_ALL_SOLVED_AFTER = re.compile(r"դեպք(?:եր)?(?:[ըն])?\s+(?:էլ\s+)?բացահայտվել\s+են|դեպք(?:եր)?(?:[ըն])?\s+բացահայտվել\s+է")
 RE_REGISTERED_ADJ = re.compile(r"[Աա]րձանագրված|[Գգ]րանցված")
 
@@ -123,7 +124,7 @@ RTA_ITEMS = ((RE_RTA_ACC, "accidents"), (RE_RTA_KILLED, "killed"), (RE_RTA_INJUR
 
 # clutter removed from phrases before dictionary matching
 CLUTTER = [
-    r"[Մմ]ասնավորապես", r"[Բբ]ացահայտ(?:վ)?ել\s+(?:է|են)", r"[Աա]րձանագրվել\s+(?:է|են)", r"[Գգ]րանցվել\s+(?:է|են)",
+    r"[Մմ]ասնավորապես", r"[Բբ]ացահայտ(?:վ)?ել\s+(?:է|են)", r"[Աա]րձանագրվել\s+(?:է|են)", r"[Գգ]րանցվել(?:\s+(?:է|են))?(?![ա-ֆ])",
     r"[Աա]րձանագրված", r"[Գգ]րանցված", r"[Նն]ախկին(?:ու|ո)մ\s+կատարված\s+հանցագործ\w*?(?:\s+դեպքեր)?ից", r"^նաև\b",
     r"^(?:իսկ|և|ու)\s+", r"[Աա]րձանագրվել\s+են",
     r"դեպք(?:եր)?(?:[ըն])?(?:\s+էլ)?(?:\s+բացահայտվել\s+(?:է|են))?$", r"դեպք(?:եր)?ից$", r"^\s*(?:այլ|և\s+այլ)\s*$",

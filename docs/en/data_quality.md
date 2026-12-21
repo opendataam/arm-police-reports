@@ -35,9 +35,9 @@ The build runs the checks of `sql/qc.sql`; results are in `qc_summary` and the `
 
 ## Extraction quality
 
-* 98.9 % of the numbers of statistical sentences become observations (`qc_extraction_by_year`); the rest is in
+* 99.0 % of the numbers of statistical sentences become observations (`qc_extraction_by_year`); the rest is in
   `stg_unparsed` (most frequent fragments: `qc_unparsed_top`).
-* About 1,000 items (1.4 %) are not exact dictionary wordings and were classified by keyword into a broad type
+* About 970 items (1.3 %) are not exact dictionary wordings and were classified by keyword into a broad type
   (`match_kind = 'keyword'`, types `*_other`).
 * About 90 numbers are ambiguous in the source ("X and Y — 2" without "each") and are not recorded.
 * Spot checks of totals, traffic figures and breakdowns against the texts are part of the tests

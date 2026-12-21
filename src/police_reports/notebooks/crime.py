@@ -11,7 +11,7 @@ NOTEBOOK = Notebook(
     },
     intro=md(
         en="""
-        The summaries name the crimes solved in the period by type: 160 types in 19 groups. This notebook shows how to
+        The summaries name the crimes solved in the period by type: 167 types in 19 groups. This notebook shows how to
         find a type, rank types and groups, build long series when the wording changed, and read the measures
         (registered, solved, solved but committed earlier, lower bounds).
 
@@ -20,7 +20,7 @@ NOTEBOOK = Notebook(
         when the law or the wording of the summaries changes.
         """,
         hy="""
-        Ամփոփագրերում ժամանակահատվածում բացահայտված հանցագործությունները նշվում են ըստ տեսակների՝ 160 տեսակ 19
+        Ամփոփագրերում ժամանակահատվածում բացահայտված հանցագործությունները նշվում են ըստ տեսակների՝ 167 տեսակ 19
         խմբում։ Այս տետրը ցույց է տալիս, թե ինչպես գտնել տեսակը, դասակարգել տեսակներն ու խմբերը, կառուցել երկար
         շարքեր, երբ ձևակերպումը փոխվել է, և ինչպես հասկանալ չափումները (արձանագրված, բացահայտված, բացահայտված՝
         նախկինում կատարված, ստորին սահմաններ)։
@@ -31,7 +31,7 @@ NOTEBOOK = Notebook(
         կամ ամփոփագրերի ձևակերպումը։
         """,
         ru="""
-        В сводках раскрытые за период преступления названы по видам: 160 видов в 19 группах. Эта тетрадка показывает,
+        В сводках раскрытые за период преступления названы по видам: 167 видов в 19 группах. Эта тетрадка показывает,
         как найти вид, ранжировать виды и группы, строить длинные ряды при смене формулировок и как читать меры
         (зарегистрировано, раскрыто, раскрыто из ранее совершённых, нижние границы).
 
