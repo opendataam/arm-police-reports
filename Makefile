@@ -1,0 +1,72 @@
+VENV ?= .venv
+# The project virtualenv is used when it exists: Homebrew/Debian Python forbid
+# system-wide `pip install` (PEP 668). Override with `make ... PY=python3`.
+PY ?= $(if $(wildcard $(VENV)/bin/python),$(VENV)/bin/python,python3)
+UV := $(shell command -v uv 2>/dev/null)
+# INSECURE=1 switches off TLS verification for old.police.am (certificate expired 2026-08-17)
+FLAGS := $(if $(INSECURE),--insecure,)
+RUN = PYTHONPATH=src $(PY) -m police_reports $(FLAGS)
+
+.PHONY: help install all catalog update fetch build docs test lint clean pack release download
+
+help:
+	@echo "make install   create $(VENV) and install the package with dev extras (editable)"
+	@echo "make all       full pipeline: catalog, fetch, build, docs"
+	@echo "make catalog   crawl the report list in hy/ru/en -> data/catalog/reports.json"
+	@echo "make update    read only the first 3 list pages (new reports), then fetch, build, docs"
+	@echo "make fetch     download the report pages -> data/raw/reports"
+	@echo "make build     (re)build data/police_reports.duckdb from the raw pages"
+	@echo "make docs      regenerate docs/data_dictionary.md and docs/*/{indicators,coverage}.md"
+	@echo "make test      run tests"
+	@echo "make lint      run ruff"
+	@echo "make pack      pack release assets into data/release/ (no upload)"
+	@echo "make release   pack and publish a GitHub release data-YYYY-MM-DD (needs gh; publishes!)"
+	@echo "make download  download the latest published database into data/"
+	@echo "add INSECURE=1 to catalog/fetch/update/all while the site certificate is expired"
+
+install:
+ifdef UV
+	$(UV) venv --allow-existing $(VENV)
+	$(UV) pip install --python $(VENV)/bin/python -e '.[dev]'
+else
+	python3 -m venv $(VENV)
+	$(VENV)/bin/python -m pip install -e '.[dev]'
+endif
+
+all: catalog fetch build docs
+
+catalog:
+	$(RUN) catalog
+
+update:
+	$(RUN) catalog --max-pages 3
+	$(RUN) fetch
+	$(RUN) build
+	$(RUN) docs
+
+fetch:
+	$(RUN) fetch
+
+build:
+	$(RUN) build
+
+docs:
+	$(RUN) docs
+
+test:
+	PYTHONPATH=src $(PY) -m pytest -q
+
+lint:
+	$(PY) -m ruff check src tests
+
+pack:
+	$(RUN) pack
+
+release:
+	$(RUN) release
+
+download:
+	$(RUN) download
+
+clean:
+	rm -f data/police_reports.duckdb data/*.building.duckdb
